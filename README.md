@@ -1,12 +1,12 @@
 # mag-heading-pdr
 
-**Summary.** Code and results for the paper "Geomagnetic Correction of Heading and Position for Deep Learning-Based Pedestrian Dead Reckoning" (Haruya Sukeno and Nobuhiko Nishio, Ritsumeikan University; manuscript in preparation). On top of deep-learning PDR models (RoNIN, EqNIO), the code adds two corrections that use the magnetometer indoors. The *heading correction* builds on the idea that an undisturbed geomagnetic field gives heading changes that agree with the gyroscope's: a learned evaluator predicts the error of the geomagnetic heading at straight-walking moments, and only the fields it judges reliable are fused, with a large observation noise, to correct the heading drift. On the development data the selected fields have a smaller heading error than existing selection rules, but no difference shows up in the position error; on the test sequences the position error stays within a non-inferiority margin and no significant improvement is shown (15 of the 32 test sequences are unchanged, and the largest degradation on a sequence is 0.15 m). Further analyses, all exploratory, examine how much heading error the correction can remove, stronger corrections, and measuring the gyroscope drift at revisits. The *position correction* detects revisits from the sequence of place-specific magnetic disturbances and pulls the estimated position toward the earlier estimate of the same place; it lowers the position error on the RoNIN test sequences and on a second public dataset (IDOL), but on the test sequences its difference from a control that matches revisits by estimated position alone is not detectable. The RoNIN test data were also used during development, so they are not a clean hold-out. From the saved per-sequence results, the code builds the main result table with its supplementary tables and Figure 1; the other tables and analyses are given as aggregated and per-sequence values only, and Figure 2 needs trajectory coordinates, which are not included. The RoNIN and IDOL datasets, the pretrained models and the EqNIO code are not included either.
+**Summary.** Code and results for the paper "Geomagnetic Correction of Heading and Position for Deep Learning-Based Pedestrian Dead Reckoning" (Haruya Sukeno and Nobuhiko Nishio, Ritsumeikan University; manuscript in preparation). The position error of deep-learning PDR (RoNIN, EqNIO) comes from speed errors and heading errors. Part of the heading error is a *long-term heading error* that accumulates over minutes (the 300 s centered moving average of the heading error; the rest is the short-term heading error). Without the magnetometer, absolute heading is unobservable, so the long-term part can remain even with a better velocity network: on the development data, EqNIO has a smaller position error than RoNIN, but the difference in the long-term part is not detectable. The code adds a *heading correction* that targets this part. It builds on the idea of Ma et al. (2018), shown for foot-mounted inertial navigation, that an undisturbed geomagnetic field gives heading changes that agree with the gyroscope's; here a learned evaluator checks the agreement at straight-walking moments, and only the geomagnetic headings it judges reliable are fused, with a large observation noise, in a Kalman filter. On the development data the selected headings have a smaller error than existing selection rules, but no difference shows up in the position error. On the test sequences, removing the long-term heading error with ground truth lowers RoNIN's median position error from 4.25 m to 3.36 m, but the heading correction hardly approaches this bound; half of the sequences with a large long-term error have almost no correction point. The heading correction met the non-inferiority criterion (the degradation stays within the variation caused by shifting the inference window) on the 32 test sequences and on 36 walks of NILoc, a public dataset not used in development, and no improvement is claimed. On NILoc it acted in only one of the two buildings, and the largest degradation on a walk is 1.18 m. Stronger corrections showed no position-error drop and degraded sequences with small drift. The *position correction* detects revisits from the sequence of place-specific magnetic disturbances and pulls the estimated position toward the earlier estimate of the same place; it lowers the position error on the RoNIN test sequences and on a second public dataset (IDOL), but on the test sequences its difference from a control that matches revisits by estimated position alone is not detectable. The RoNIN test data were also used during development, so they are not a clean hold-out. From the saved per-sequence results, the code builds the main result table with its supplementary tables and Figure 1, and the position-error breakdown for the development data can be recomputed from cached velocities. The other analyses are given as saved aggregated values (some with per-sequence values); for NILoc, only aggregated values are given and the evaluation was not re-run. The RoNIN, IDOL and NILoc datasets, the pretrained models and the EqNIO code are not included.
 
 ## 概要
 
-論文「地磁気による深層学習PDRの方位と位置の補正」（助野 晴哉、西尾 信彦。立命館大学大学院 情報理工学研究科。投稿に向けて準備中）のコードと結果。スマートフォンの IMU から歩行軌跡を推定する深層学習 PDR（RoNIN、EqNIO）に、屋内で地磁気を使う次の 2 つの補正を加える。職場や病院、店舗のように人が同じ建物の中を行き来し、地図や設備なしに長い時間の歩行軌跡を記録する場面を想定する。
+論文「地磁気による深層学習PDRの方位と位置の補正」（助野 晴哉、西尾 信彦。立命館大学大学院 情報理工学研究科。投稿に向けて準備中）のコードと結果。スマートフォンの IMU から歩行軌跡を推定する深層学習 PDR（RoNIN、EqNIO）の位置誤差は、速さの誤差と方位の誤差に分けられる。方位の誤差のうち、数分以上かけて溜まる成分を**長時間の方位誤差**（方位誤差の 300 秒の中心移動平均）、残りを**短時間の方位誤差**と呼ぶ。地磁気を使わないと絶対方位は観測できないので、長時間の方位誤差は速度の推定を改良しても残りうる。設計データでは、EqNIO は RoNIN より位置誤差が小さいが、長時間の方位誤差による分の差は検出できなかった。この誤差を対象に、屋内で地磁気を使う次の 2 つの補正を加える。職場や病院、店舗のように人が同じ建物の中を行き来し、地図や設備なしに長い時間の歩行軌跡を記録する場面を想定する。
 
-- **方位補正**: 乱れていない地磁気から求めた向きの変化はジャイロで測った向きの変化と一致する、という既存の考え方を使う。直進中で、学習した評価器が地磁気方位の誤差が小さいと予測した地磁気だけを、大きな観測雑音でカルマンフィルタに融合して方位のずれを直す。直進判定器（GBDT と因果 TCN）が旋回中を除き、補正点評価器（GBDT）が地磁気方位の誤差を予測する。
+- **方位補正**: 乱れていない地磁気から求めた向きの変化はジャイロで測った向きの変化と一致する、という Ma ら（2018。足に装着した慣性航法で示された）の考え方を使う。この原理は Ma らのもので、本論文は、この一致を直進中に学習した評価器で確かめる形にして、地磁気方位の誤差が小さいと予測した地磁気だけを、大きな観測雑音でカルマンフィルタに融合する。直進判定器（GBDT と因果 TCN）が旋回中を除き、補正点評価器（GBDT）が地磁気方位の誤差を予測する。
 - **位置補正**: 地磁気の乱れは場所ごとに決まる。地磁気の鉛直成分と水平成分の大きさの並び（直前 8 m）を場所の目印にして自分の再訪を検出し、推定位置を当時の推定位置へ少しずつ寄せる。別の公開データ IDOL でも評価する。
 
 データの呼び名は論文に合わせる: 学習データ（`train`）、設計データ（`design`。被験者が学習データと共通のテスト用の系列。構成の選定に使う）、評価データ（`test`。学習に含まれない被験者のテスト用の系列）。RoNIN の配布フォルダ名との対応は、`train_dataset_1`・`train_dataset_2` が学習データ、`seen_subjects_test_set` が設計データ、`unseen_subjects_test_set` が評価データ。
@@ -29,26 +29,30 @@ external/        第三者のコードとデータの置き場所（RoNIN への
 | 論文 | このリポジトリ |
 |---|---|
 | 表 1（定数と決め方） | [configs/README.md](configs/README.md)（方位補正と位置補正の定数と、設定のキーの対応） |
-| 表 2（主結果） | `tables/main_results.md` の最初の表。論文の表にない行（設計データの方位補正、既存手法 VQF の参考値）も載せている |
-| 5.1 節・表 3（補正点の選び方の比較） | [results/ablation/README.md](results/ablation/README.md) の表 A と、その下の 2 つの詳細表（論文は表 A の 10 通りのうち 8 通りを載せる） |
-| 5.3 節（方位補正で直せる範囲） | [results/heading_error_analysis/README.md](results/heading_error_analysis/README.md) |
-| 5.4 節・表 4・図 2（強く直した場合の得と損） | [results/correction_strength/README.md](results/correction_strength/README.md)。図 2 の元データは `figure_data_a011_2.json`（(a) の角度の時系列だけ。(b) の軌跡は位置なので載せない） |
-| 5.5 節の前半（位置補正と、位置の近さだけの照合との比較） | [results/position_control/README.md](results/position_control/README.md) |
-| 5.5 節の後半（再訪での方位のずれの測定） | [results/revisit_gyro_drift/README.md](results/revisit_gyro_drift/README.md) |
-| 5.6 節（各部分の寄与） | `results/ablation/README.md` の表 B（方位補正）と表 C（位置補正）。論文の本文が述べるのは、方位補正の部品と、位置補正の $D_{\max}$ と連続性の条件 |
+| 表 2（主結果） | `tables/main_results.md` の最初の表。NILoc の行は [results/niloc_evaluation/main_row.json](results/niloc_evaluation/main_row.json) の集計値をそのまま載せる。論文の表にない行（設計データの方位補正、既存手法 VQF の参考値）も載せている |
+| 5.1 節・表 3（位置誤差の内訳） | [results/error_breakdown/README.md](results/error_breakdown/README.md) の表 A（`python -m paper.error_breakdown --split design` で設計データの値を再計算できる） |
+| 5.2 節・表 4（補正点の質） | [results/ablation/README.md](results/ablation/README.md) の表 A と、その下の 2 つの詳細表（論文は表 A の 10 通りのうち 8 通りを載せる） |
+| 5.3 節・表 2（位置誤差への影響） | `tables/main_results.md`（評価データ。変化した系列だけの結果は補助表）。NILoc は [results/niloc_evaluation/README.md](results/niloc_evaluation/README.md)（集計した値だけ） |
+| 5.4 節（方位補正で直せる範囲） | [results/heading_error_analysis/README.md](results/heading_error_analysis/README.md) |
+| 5.5 節（強く直した場合の得と損。本文は数値だけ） | [results/correction_strength/README.md](results/correction_strength/README.md)。群ごとの中央値の表と図の元データ（`figure_data_a011_2.json`。角度の時系列だけで、軌跡は位置なので載せない）は、論文の本文に載せていない補足として残してある |
+| 5.6 節の前半（位置補正と、位置の近さだけの照合との比較） | [results/position_control/README.md](results/position_control/README.md) |
+| 5.6 節の後半（再訪での方位のずれの測定） | [results/revisit_gyro_drift/README.md](results/revisit_gyro_drift/README.md) |
+| 5.7 節（各部分の寄与。本文は方位補正の部品だけ） | `results/ablation/README.md` の表 B（方位補正）。表 C（位置補正の部品）は論文の本文に載せていない補足 |
 | 図 1（全体図） | `python -m paper.figures f1` |
 
-論文の本文には載せていない補足: `tables/position_details.md`、[results/attitude_comparison/README.md](results/attitude_comparison/README.md)（論文の本文は VQF 9 軸の値だけ）、`results/headroom/` と `python -m paper.figures s1`（改善余地）、`python -m paper.figures s2`（位置補正の軌跡の例）、`results/ablation/` の表 C の論文にない行。各分析の README は、本文に載せた値と補足を分けて書いている。
+論文の本文には載せていない補足: `tables/position_details.md`、[results/attitude_comparison/README.md](results/attitude_comparison/README.md)、`results/headroom/` と `python -m paper.figures s1`（改善余地）、`python -m paper.figures s2`（位置補正の軌跡の例）、`results/ablation/` の表 C、`results/correction_strength/` の群ごとの表と図の元データ。各分析の README は、本文に載せた値と補足を分けて書いている。
 
-- 補正点の質（5.1 節）: 設計データで、評価器が選んだ補正点の誤差の中央値は 5.1°（付属の姿勢推定を基準）で、既存の規則（磁場の変動で選ぶ規則、残差の検定、地磁気とジャイロの向きの変化の一致を検定する規則）の 10.5° から 15.6° より小さかった。しかし位置誤差には、補正なしとの間にも提案との間にも有意な差がなかった。評価器から、通路が主に直交する建物を仮定する特徴 G を除いて学習し直すと、誤差の中央値は 6.4° で既存の規則より小さく提案より大きかった。
-- 位置誤差への影響（5.2 節）: 方位補正は、RoNIN と EqNIO のどちらに加えても、評価データで位置誤差の悪化を、推論の窓の区切りをずらすだけで生じる揺れ（許容幅 δ = 0.0295 m）と同程度に抑えた（補正なしに対する非劣性の基準を満たした）が、有意な改善は示せなかった（差の HL はほぼ 0）。評価データ 32 系列のうち 15 系列は変化がなく、最悪の系列は +0.15 m（EqNIO）悪化した。位置誤差が変化した系列だけで同じ計算をすると、評価データでは HL の 95% 信頼区間の上限が許容幅を下回ったが、設計データ（21 系列）では、差の HL は改善の向きだが、信頼区間の上限が +0.09 m で許容幅を超えたので、悪化が許容幅に収まるとは示せなかった（`tables/main_results.md` の補助表）。特徴 G は通路が主に直交する建物を仮定する。曲がった通路や広い空間での効果は確かめていない。
-- 方位補正で直せる範囲（5.3 節）: 補正なしの遅い方位誤差（数分かけて変わる成分）の中央値は、設計データで 4.0°、評価データで 6.2° だった。評価データ（評価のあとに加えた集計）で 10° を超える 8 系列では、補正による変化は中央値 16.4° から 16.0° にとどまり、そのうち 4 系列は補正点が 0 点か 1 点だった。
-- 強く直した場合（5.4 節、探索的）: 採用した設定の代わりに、観測雑音を小さくした場合と、直近 3 点の中央値に補正角を合わせ直す場合を、設計データと学習データで試した。遅い方位誤差の大きい学習データの群では誤差が下がる傾向が見えたが、多重比較の補正後は有意でなく、位置誤差の差も有意でなかった。誤差の小さい群では位置誤差が悪化した。評価データでは試していない。
-- 位置補正（5.2 節、5.5 節）: 評価データで RoNIN と EqNIO のどちらの位置誤差も有意に下げた。別のデータ IDOL（130 系列、3 つの建物）でも、構成を変えずに評価し、位置誤差の中央値は RoNIN で 8.83 m から 7.54 m、EqNIO で 9.11 m から 8.02 m に下がった（Holm 補正した p < 0.001）。悪化した系列も残る（表の最悪・w 超の欄）。RTE（60 秒の相対誤差）は、評価データでは RoNIN・EqNIO とも有意な差がなかった。IDOL では、RoNIN でわずかに下がり（中央値は 6.29 m から 6.26 m、HL -0.098 m、多重比較の補正前の p = 0.012）、EqNIO では有意な差がなかった（`tables/main_results.md` の RTE の補助表）。
-- 位置の近さだけの照合との比較（5.5 節）: 評価データでは、位置誤差の差を RoNIN でも EqNIO でも検出できなかった。IDOL では RoNIN だけ提案が有意に小さかったが、被験者単位では検出できなかった。提案の誤った一致は位置の近さだけの照合より少ないが、提案には位置の絞り込みと距離の上限もあり、地磁気だけの働きとは言えない。
-- 再訪での方位のずれの測定（5.5 節、探索的）: 同じ向きの再訪の組からジャイロのずれの変化を測れたのは、設計データの 35 系列中 22 系列で、歩行時間の中央値の 1.4% だった。この測定をカルマンフィルタに加えると、設計データでは遅い方位誤差の中央値が 4.44° から 3.70° に下がったが、Holm 補正後の p は 0.046 と境に近く、系列を 1 つずつ除くと有意でなくなる場合がある。評価データでは差を検出できなかった。検出力は低く、効果がないとは言えない。提案の構成には入れていない。
-- 地磁気を常に使う姿勢（VQF 9 軸、Android の rotation vector の記録のまま）で入力を座標に直し、学習済みのモデルで推論し直すと、評価データの RoNIN で位置誤差の中央値は補正なしの 4.25 m から 11.22 m と 13.69 m に悪化し、悪化した系列は 32 系列中 29 と 30 だった。集計した値だけを [results/attitude_comparison/README.md](results/attitude_comparison/README.md) に載せる。
-- 追加の比較と分析（補正点の選び方の追加、補正の強さ、再訪での測定、位置の近さだけの照合との対照）は、設計データ・学習データを使った探索的な結果が中心である。評価データは、開発の途中の評価にも使っており、一度も見ていないデータではない。地磁気とジャイロの向きの変化の一致を検定する既存の規則は、その考え方を本論文の量に置き換えたもので、原著の実装そのものではない。方位補正は IDOL では評価していない。
+- 位置誤差の内訳（5.1 節）: 方位誤差の成分を正解で除いて、位置誤差の内訳を調べた（正解を使う診断で、実現できる手法ではない。除いた長時間の方位誤差にはネットワークの出力の偏りの分も含まれ、地磁気で届く量ではない）。評価データの RoNIN で、長時間の方位誤差を除くと位置誤差の中央値は 4.25 m から 3.36 m に、差の HL は -0.399 m [-0.694, -0.228] だった。設計データで EqNIO は RoNIN より位置誤差が小さい（差の HL -0.404 m [-0.756, -0.116]）が、長時間の方位誤差による分の差は +0.016 m [-0.063, +0.077] で検出できず、差は長時間以外の分に現れた（-0.397 m [-0.725, -0.088]、Holm 補正後 p 0.033）。比較は RoNIN と EqNIO の 1 組だけで、設計データの被験者は RoNIN の学習データにも現れる。EqNIO がどの成分を下げたかは言えない。
+- 補正点の質（5.2 節）: 設計データで、評価器が選んだ補正点の誤差の中央値は 5.1°（付属の姿勢推定を基準）で、既存の規則（磁場の変動で選ぶ規則、残差の検定、地磁気とジャイロの向きの変化の一致を検定する規則）の 10.5° から 15.6° より小さかった。しかし位置誤差には、補正なしとの間にも提案との間にも有意な差がなかった。評価器から、通路が主に直交する建物を仮定する特徴 G を除いて学習し直すと、誤差の中央値は 6.4° で既存の規則より小さく提案より大きかった。
+- 位置誤差への影響（5.3 節）: 方位補正は、RoNIN と EqNIO のどちらに加えても、評価データで位置誤差の悪化を、推論の窓の区切りをずらすだけで生じる揺れ（許容幅 δ = 0.0295 m）と同程度に抑えた（補正なしに対する非劣性の基準を満たした）が、有意な改善は示せなかった（差の HL はほぼ 0）。評価データ 32 系列のうち 15 系列は変化がなく、最悪の系列は +0.15 m（EqNIO）悪化した。位置誤差が変化した系列だけで同じ計算をすると、評価データでは HL の 95% 信頼区間の上限が許容幅を下回ったが、設計データ（21 系列）では、差の HL は改善の向きだが、信頼区間の上限が +0.09 m で許容幅を超えたので、悪化が許容幅に収まるとは示せなかった（`tables/main_results.md` の補助表）。特徴 G は通路が主に直交する建物を仮定する。曲がった通路や広い空間での効果は確かめていない。
+- NILoc（5.3 節、開発に使っていない別の公開データ）: 大学の建物と事務所の評価用の歩行 36 本（IMU の端末の記録。事務所 17・大学の建物 19）で、RoNIN に方位補正を加えた。許容幅は NILoc の開発用の歩行から測った δ = 0.0159 m、大きな変化の目安は w = 0.0434 m。位置誤差の中央値は補正なしの 7.43 m が 7.48 m になり、差の HL は -0.004 m [-0.973, +0.000]（正確な 95% 区間）で、非劣性の基準を満たした。改善 13・悪化 4・変化なし 19 歩行で、w を超えて悪化した歩行が 4 あり、最悪は +1.18 m。**改善は主張しない**（評価の前に決めた判定は、悪化させないこと）。補正が働いたのは大学の建物の 17 歩行だけで（その HL は -1.26 m [-4.08, -0.06]）、事務所では補正点がほとんど選ばれず、位置誤差は何も変わらなかった。事務所については何も変えなかったとしか言えず、2 つの建物で確かめたとは言えない。被験者は 4 人（群が 4）で、被験者単位の検定の p は 0.25 で、取りうる最小でも 0.125 と 0.05 に届かない。差は一部の歩行と被験者に偏る（評価のあとの探索的な集計。改善の合計の 59% は改善が大きい 2 歩行による）。EqNIO でも同じ向きだった（全歩行の HL -0.107 m [-0.906, +0.000]）。正解を作る端末の記録（46 歩行）では、補正が働いた 25 歩行に限ると区間の上限が許容幅を超え、最も悪化した歩行は +7.67 m だった。評価用の歩行は 1 回使用済みで、このリポジトリでは再実行していない。集計した値だけを載せる（NILoc のデータの利用条件は「データとモデルの入手先」）。
+- 方位補正で直せる範囲（5.4 節）: 補正なしの長時間の方位誤差の系列ごとの二乗平均平方根の中央値は、設計データで 4.0°、評価データで 6.2° だった。評価データ（評価のあとに加えた集計）で 10° を超える 8 系列では、補正による変化は中央値 16.4° から 16.0° にとどまり、そのうち 4 系列は補正点が 0 点か 1 点だった。
+- 強く直した場合（5.5 節、探索的）: 採用した設定の代わりに、観測雑音を小さくした場合と、直近 3 点の中央値に補正角を合わせ直す場合を、設計データと学習データで試した。長時間の方位誤差の大きい学習データの群では誤差が下がる傾向が見えたが、多重比較の補正後は有意でなく、位置誤差の低下を系列ごとの検定で示せた群は無かった。誤差の小さい群では位置誤差が悪化した。評価データでは試していない。
+- 位置補正（5.3 節、5.6 節）: 評価データで RoNIN と EqNIO のどちらの位置誤差も有意に下げた。別のデータ IDOL（130 系列、3 つの建物）でも、構成を変えずに評価し、位置誤差の中央値は RoNIN で 8.83 m から 7.54 m、EqNIO で 9.11 m から 8.02 m に下がった（Holm 補正した p < 0.001）。悪化した系列も残る（表の最悪・w 超の欄）。RTE（60 秒の相対誤差）は、評価データでは RoNIN・EqNIO とも有意な差がなかった。IDOL では、RoNIN でわずかに下がり（中央値は 6.29 m から 6.26 m、HL -0.098 m、多重比較の補正前の p = 0.012）、EqNIO では有意な差がなかった（`tables/main_results.md` の RTE の補助表）。
+- 位置の近さだけの照合との比較（5.6 節）: 評価データでは、位置誤差の差を RoNIN でも EqNIO でも検出できなかった。IDOL では RoNIN だけ提案が有意に小さかったが、被験者単位では検出できなかった。提案の誤った一致は位置の近さだけの照合より少ないが、提案には位置の絞り込みと距離の上限もあり、地磁気だけの働きとは言えない。
+- 再訪での方位のずれの測定（5.6 節、探索的）: 同じ向きの再訪の組からジャイロのずれの変化を測れたのは、設計データの 35 系列中 22 系列で、歩行時間の中央値の 1.4% だった。この測定をカルマンフィルタに加えると、設計データでは長時間の方位誤差の中央値が 4.44° から 3.70° に下がったが、Holm 補正後の p は 0.046 と境に近く、系列を 1 つずつ除くと有意でなくなる場合がある。評価データでは差を検出できなかった。検出力は低く、効果がないとは言えない。提案の構成には入れていない。
+- 論文の本文に載せていない補足: 地磁気を常に使う姿勢（VQF 9 軸、Android の rotation vector の記録のまま）で入力を座標に直し、学習済みのモデルで推論し直すと、評価データの RoNIN で位置誤差の中央値は補正なしの 4.25 m から 11.22 m と 13.69 m に悪化し、悪化した系列は 32 系列中 29 と 30 だった。集計した値だけを [results/attitude_comparison/README.md](results/attitude_comparison/README.md) に載せる。
+- 追加の比較と分析（位置誤差の内訳、補正点の選び方の追加、補正の強さ、再訪での測定、位置の近さだけの照合との対照）は、設計データ・学習データを使った探索的な結果が中心である。評価データは、開発の途中の評価にも使っており、一度も見ていないデータではない（NILoc は開発に使っていないが、評価用の歩行は 1 回使用済みで、新たな確証に使えない）。地磁気とジャイロの向きの変化の一致を検定する既存の規則は、その考え方を本論文の量に置き換えたもので、原著の実装そのものではない。方位補正は IDOL では評価していない。
 
 ## 必要な環境
 
@@ -67,12 +71,15 @@ external/        第三者のコードとデータの置き場所（RoNIN への
 | RoNIN コード | https://github.com/Sachini/ronin の commit `805b7f0f28bb164ce89ada9ac05a9470dbe3d715` | `external/ronin/`（[PATCHES.md](external/PATCHES.md) の修正を当てる） | GPL-3.0 |
 | EqNIO コードと重み | https://github.com/RoyinaJayanth/EqNIO | `external/eqnio/`（重みは `checkpoints/Ronin_o2/checkpoint_38.pt`） | ライセンスの表示なし。同梱しない |
 | IDOL データ | Zenodo, doi:10.5281/zenodo.4484093（`building1.zip`〜`building3.zip`） | `external/idol_dataset/building{1,2,3}/`（展開する） | CC BY 4.0 |
+| NILoc データ | Herath ら（CVPR 2022）の配布元。このリポジトリは取得方法を案内しない（利用条件に同意して各自が入手する） | リポジトリの外 | 非営利の研究に限る。複製や変更したものを第三者に渡さない |
 
 IDOL: S. Sun, D. Melamed, K. Kitani, "IDOL: Inertial Deep Orientation-estimation and Localization," AAAI 2021（データは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。`results/position_correction/idol.json` の系列ごとの数値は、このデータを変換したもの（単位・軸・始点の向きの合わせ、100 Hz → 200 Hz。`magpdr/data/idol_dataset.py`）から計算した。
 
+NILoc: Herath, Caruso, Liu, Chen, Furukawa, "Neural Inertial Localization," CVPR 2022, pp. 6594–6603。データの利用条件は、**非営利の研究に限り、複製や変更したものを第三者に渡さない**ことである。このリポジトリには NILoc のデータも、歩行ごとの値・歩行の名前・座標・軌跡も含めず、方位補正の評価の**集計した値だけ**（`results/niloc_evaluation/`）を載せる。NILoc の評価のコードは含めておらず、評価用の歩行は 1 回使用済みなので、このリポジトリでは再実行していない（再実行すると、評価の前に手順を決めた評価ではなくなる）。評価の手順は [results/niloc_evaluation/README.md](results/niloc_evaluation/README.md) に書いた。
+
 ## 再現の手順
 
-リポジトリの根で実行する。`results/ablation/`、`results/attitude_comparison/`、`results/heading_error_analysis/`、`results/correction_strength/`、`results/revisit_gyro_drift/`、`results/position_control/` は、保存済みの集計を整理した結果（集計した値と系列ごとの値）で、このリポジトリのコマンドでは再現できない。
+リポジトリの根で実行する。`results/ablation/`、`results/attitude_comparison/`、`results/heading_error_analysis/`、`results/correction_strength/`、`results/revisit_gyro_drift/`、`results/position_control/` は、保存済みの集計を整理した結果（集計した値と系列ごとの値）で、このリポジトリのコマンドでは再現できない。`results/niloc_evaluation/` は NILoc の集計した値だけで、評価のコードもデータも含めず、再実行していない（再現できない）。`results/error_breakdown/` の設計データの分は、下の手順 3 の 10 で再計算できる。
 
 **1. 保存済みの結果から表と図を作る**（データ不要）
 
@@ -81,7 +88,7 @@ python -m paper.tables         # 主結果の表 -> tables/main_results.md・.cs
 python -m paper.figures all    # 図 1（全体図）と、補足の図 s1（改善余地）・s2（位置補正の軌跡の例）-> figures/
 ```
 
-補足の図 s2 は、軌跡の座標の配列（`results/position_correction/trajectories_test.json`）を載せていないので、`all` では飛ばされる。評価データを使って `python -m paper.export_revisit_trajectories` で配列を作ってから `python -m paper.figures s2` で描く（`figures/s2_revisit_examples.pdf`）。論文の図 2（強く直した場合の例）は軌跡の位置が要るので描かない。元データのうち角度の時系列だけを `results/correction_strength/figure_data_*.json` に載せる。
+補足の図 s2 は、軌跡の座標の配列（`results/position_correction/trajectories_test.json`）を載せていないので、`all` では飛ばされる。評価データを使って `python -m paper.export_revisit_trajectories` で配列を作ってから `python -m paper.figures s2` で描く（`figures/s2_revisit_examples.pdf`）。強く直した場合の例の図（論文の本文からは外した）は軌跡の位置が要るので描かない。元データのうち角度の時系列だけを `results/correction_strength/figure_data_*.json` に載せる。
 
 **2. キャッシュから評価をやり直す**（学習済みモデルと中間キャッシュが要る。設計データ）
 
@@ -105,6 +112,7 @@ python -m magpdr.position.evaluate --split design --out /tmp/position_design.jso
 7. IDOL: `python -m magpdr.data.idol_dataset`（`external/idol_dataset/` を RoNIN の形式に変換して `cache/idol/converted/` に書く）、`python -m magpdr.backbones.ronin_inference cache/idol/converted cache/idol/converted/list.txt cache/idol/vel_ronin --device cpu`、`python -m magpdr.backbones.eqnio_inference o2 --root cache/idol/converted --list cache/idol/converted/list.txt --out cache/idol/vel_eqnio --device cpu`、評価は `python -m magpdr.position.evaluate --split idol`
 8. 既存手法（VQF 9 軸）の参考値: `python -m magpdr.backbones.vqf_attitude_inference {design,test}`、`python -m magpdr.evaluation.vqf_reference --split {design,test}`
 9. 補足の図 s1（改善余地）のデータ: `python -m paper.headroom_data --split {train,design,test}`
+10. 位置誤差の内訳（5.1 節・表 3）の設計データの分: `python -m paper.error_breakdown --split design`（手順 1 の速度のキャッシュと RoNIN のデータが要る。出力は既定で `results/error_breakdown/rerun_design.json` で、保存済みの結果は上書きしない）。評価データの RoNIN の値は、`results/headroom/ideal_correction_test.json` に保存済みの系列ごとの ATE から求めたもので、評価データへの再実行はしていない
 
 手順 3 のコマンドは、引数までコードに合わせて書いたが、全工程を通して再実行して確かめてはいない。学習し直したモデルは、CUDA と CPU の違いなどで、保存済みの結果と完全には一致しない。速度のキャッシュは `--device cpu` で作る。torch を import するプロセスで lightgbm の学習をすると不具合が出た環境があるため、GBDT と TCN の学習は別のプロセスで行う。出力先のディレクトリを作らないスクリプトがあるので、`results/straight_detector/preds`、`figures` などは先に作っておく。
 
@@ -113,6 +121,7 @@ python -m magpdr.position.evaluate --split design --out /tmp/position_design.jso
 - このリポジトリは GPL-3.0-only（[LICENSE](LICENSE)）。コード（`magpdr/`、`paper/`）は RoNIN（GPL-3.0）のコードに依存する。`configs/` の設定ファイル（定数）もコードと同じ GPL-3.0-only とする。
 - ただし、`results/`（保存済みの結果を整理した分析を含む）と `tables/` の、RoNIN の系列に関する数値（ATE など）は、RoNIN のデータから計算した。GPL に優先してデータ提供元の条件に従い、**研究目的のみ**で使うこと。座標の配列・生データ・学習済みモデルは含めない。
 - `results/position_correction/idol.json` と、`tables/` の IDOL の行は、IDOL データ（CC BY 4.0）から計算した数値で、上の引用と変更の明示のもとで使える。
+- `results/niloc_evaluation/` と、`tables/` の NILoc の行は、NILoc のデータから計算した集計値で、NILoc の利用条件（非営利の研究に限る。複製や変更したものを第三者に渡さない）に従って**研究目的のみ**で使うこと。NILoc のデータ、歩行ごとの値、座標は含めない。
 
 ## 引用
 
@@ -120,4 +129,6 @@ python -m magpdr.position.evaluate --split design --out /tmp/position_design.jso
 - RoNIN: S. Herath, H. Yan, Y. Furukawa, "RoNIN: Robust Neural Inertial Navigation in the Wild: Benchmark, Evaluations, & New Methods," ICRA 2020. データは研究目的のみ。
 - EqNIO: R. K. Jayanth, Y. Xu, Z. Wang, E. Chatzipantazis, K. Daniilidis, D. Gehrig, "EqNIO: Subequivariant Neural Inertial Odometry," ICLR 2025.
 - IDOL: S. Sun, D. Melamed, K. Kitani, "IDOL: Inertial Deep Orientation-estimation and Localization," AAAI 2021. データ: doi:10.5281/zenodo.4484093（CC BY 4.0）。
+- NILoc: Herath, Caruso, Liu, Chen, Furukawa, "Neural Inertial Localization," CVPR 2022, pp. 6594–6603. データは非営利の研究に限る（上の「データとモデルの入手先」）。
+- 地磁気とジャイロの向きの変化の一致で地磁気を選ぶ考え方: M. Ma, Q. Song, Y. Gu, Z. Zhou, "Use of Magnetic Field for Mitigating Gyroscope Errors for Indoor Pedestrian Positioning," Sensors 18(8), 2592 (2018).
 - VQF: D. Laidig, T. Seel, "VQF: Highly accurate IMU orientation estimation with bias estimation and magnetic disturbance rejection," Information Fusion 91 (2023).

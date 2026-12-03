@@ -1,27 +1,27 @@
 {
- "description": "a011_2（設計データ、機種 samsung1）の遅い方位誤差と、各補正が推定したずれの時系列。角度のスカラーだけ（位置・軌跡は含めない）。論文の図 2 (a) の元データ。時刻は約 1 秒おき",
+ "description": "a011_2（設計データ、機種 samsung1）の長時間の方位誤差と、各補正が推定したずれの時系列。角度のスカラーだけ（位置・軌跡は含めない）。図 2 (a) の元データ。図 2 は紙面のため本文から外した補足。時刻は約 1 秒おき",
  "series": "a011_2",
  "device": "samsung1",
- "in_paper_figure_2": true,
- "sign_convention": "各補正が推定したずれは、補正角の符号を反転して、遅い方位誤差と同じ向きにした値。遅い方位誤差に近いほど直せている",
+ "plotted_in_figure_2": true,
+ "sign_convention": "各補正が推定したずれは、補正角の符号を反転して、長時間の方位誤差と同じ向きにした値。長時間の方位誤差に近いほど直せている",
  "summary_by_method": {
   "no_correction": {
-   "slow_error_rms_deg": 18.17873393436621,
+   "long_term_error_rms_deg": 18.17873393436621,
    "ate_m": 5.267143848054581,
    "rte_m": 5.121748423024002
   },
   "adopted": {
-   "slow_error_rms_deg": 13.855950324431625,
+   "long_term_error_rms_deg": 13.855950324431625,
    "ate_m": 4.359383017776764,
    "rte_m": 3.9994535923351098
   },
   "median_of_last_3": {
-   "slow_error_rms_deg": 10.201490428776372,
+   "long_term_error_rms_deg": 10.201490428776372,
    "ate_m": 2.398017086599369,
    "rte_m": 2.871321642980687
   },
   "latest_1_point": {
-   "slow_error_rms_deg": 7.275522514867466,
+   "long_term_error_rms_deg": 7.275522514867466,
    "ate_m": 2.659299139444717,
    "rte_m": 2.3782062673191615
   }
@@ -715,7 +715,7 @@
    682.0,
    683.0
   ],
-  "slow_error_no_correction_deg": [
+  "long_term_error_no_correction_deg": [
    -3.1785,
    -3.2235,
    -3.2536,

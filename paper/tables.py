@@ -8,6 +8,8 @@
   position_correction/design.json                                 位置補正の補足（設計データ）。任意
   heading_correction/vqf_reference.json                           既存手法（VQF）の参考値。任意で、無ければ飛ばす。
                                                                   形は方位補正の JSON と同じ（ronin の baseline・corrected だけを持てばよい）
+  niloc_evaluation/main_row.json                                  別の公開データ NILoc での方位補正。集計した値だけ（歩行ごとの値は無い）。
+                                                                  任意で、無ければ飛ばす。表の行はこの JSON の値をそのまま使い、再計算しない
 出力: tables/main_results.md（Markdown の表。主結果、補助表の ATE の検定・RTE・位置誤差が変化した系列だけの方位補正）, tables/main_results.csv（全列の数値）,
       tables/position_details.md（位置補正の補足: 検出の質・参考値との比・層別・IDOL の建物別）
 入力が足りなければ、足りないファイルを表示して何も書かずに終了する。
@@ -51,6 +53,7 @@ FILES = {
 }
 VQF_FILE = "heading_correction/vqf_reference.json"
 IDOL_FILE = "position_correction/idol.json"
+NILOC_FILE = "niloc_evaluation/main_row.json"
 MARGINS_FILE = "evaluation_margins/inference_fluctuation.json"
 DATA_NAMES = {"test": "評価データ", "design": "設計データ"}
 
@@ -173,6 +176,21 @@ def position_rows(doc, section, w):
     return [r for _, r in rows]
 
 
+def niloc_row(results_dir):
+    """NILoc での方位補正の行。歩行ごとの値は公開しないので、集計した値の JSON（main_row.json）を読むだけで、再計算しない。
+
+    返り値: 行（表の他の行と同じキー。無いキーは None）。ファイルが無ければ None。
+    行の delta・w は NILoc の開発用の歩行から測った許容幅と大きな変化の目安（他の行の δ・w とは別の値）。
+    """
+    doc = load_json(Path(results_dir) / NILOC_FILE)
+    if doc is None:
+        return None
+    row = {k: None for k in CSV_COLUMNS}
+    row.update({k: v for k, v in doc.items() if k in CSV_COLUMNS})
+    row.update(delta=float(doc["tolerance_margin_m"]), w=float(doc["large_change_m"]), aggregated_only=True)
+    return row
+
+
 def build_rows(results_dir):
     """表の全行と (δ, w) を作る。必要な結果が無いときは、無いファイルの一覧を返す: (rows, margins, missing)。"""
     results_dir = Path(results_dir)
@@ -187,6 +205,9 @@ def build_rows(results_dir):
     n_design = len(docs["heading_design"]["series"])
     rows = heading_rows(docs["heading_test"], f"方位補正: {DATA_NAMES['test']} {n_test} 系列", delta, w)
     rows += heading_rows(docs["heading_design"], f"方位補正: {DATA_NAMES['design']} {n_design} 系列", delta_design, w_design)
+    niloc = niloc_row(results_dir)
+    if niloc is not None:
+        rows.append(niloc)
     rows += position_rows(docs["position_test"], f"位置補正: {DATA_NAMES['test']} {len(docs['position_test']['series'])} 系列", w_position)
     idol = load_json(results_dir / IDOL_FILE)
     if idol is not None:
@@ -344,8 +365,18 @@ def render_markdown(rows, delta, w, moved=()):
         "exact p は零を除いた対の両側 Wilcoxon 検定（正確な分布）、被験者単位の p は被験者ごとに差を平均して符号を入れ替える並べ替え検定。",
         "方位補正の行の p 値は参考。方位補正は非劣性（判定の列）で判定し、補正なしより改善したとは主張しない。",
         "位置補正の行は、|差| が 1e-4 m 未満の系列の差を 0 にそろえてから、HL と検定を求める。",
-        "RTE の表は、RTE を集計した行だけを載せる（設計データの方位補正は RTE を集計していない）。",
+        "RTE の表は、RTE を集計した行だけを載せる（設計データと NILoc の方位補正は、この表には RTE を載せていない）。",
     ]
+    niloc = [r for r in rows if r.get("aggregated_only")]
+    if niloc:
+        n = niloc[0]
+        notes += [
+            f"NILoc の行は、保存した集計値（{NILOC_FILE}）をそのまま載せる。歩行ごとの値は公開していないので、このコードでは再計算しない"
+            "（RoNIN の学習済みモデルを学習し直さず、構成も定数も変えずに推論した結果。評価用の歩行は 1 回使用済みで、このリポジトリでは再実行していない）。",
+            f"NILoc の行の許容幅と大きな変化の目安は、NILoc の開発用の歩行から測った値（δ = {n['delta']:.4f} m、w = {n['w']:.4f} m）。"
+            "HL の信頼区間は、歩行を独立とみなした正確な 95% 区間（他の行のブートストラップ区間ではない）。"
+            f"被験者単位の p は {n['n_subjects']} 人の被験者についての並べ替え検定で、取りうる最小の p は 0.125。",
+        ]
     parts = ["## 主結果", "", *main, "",
              "## 補助表: ATE の差の検定", "", *ate_p, "",
              "## 補助表: RTE", "", *rte, ""]

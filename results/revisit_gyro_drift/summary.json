@@ -1,7 +1,7 @@
 {
- "description": "再訪での地磁気の向きの差によるジャイロ（端末姿勢）の方位のずれの測定。(1) 測定の誤差と窓の長さ L の関係、(2) 測れた系列の数と歩行時間の割合、(3) 方位補正のカルマンフィルタに加えたときの遅い方位誤差の変化。集計した値。系列ごとの値は per_series_design.json・per_series_test.json",
+ "description": "再訪での地磁気の向きの差によるジャイロ（端末姿勢）の方位のずれの測定。(1) 測定の誤差と窓の長さ L の関係、(2) 測れた系列の数と歩行時間の割合、(3) 方位補正のカルマンフィルタに加えたときの長時間の方位誤差の変化。集計した値。系列ごとの値は per_series_design.json・per_series_test.json",
  "definitions": {
-  "measurement": "2 回の通過（同じ場所を同じ向きで通った組）の、直前 L m の区間どうしを、歩いた道のりで点ごとに対応づけ、対応する点どうしの φ（端末姿勢の座標で見た地磁気の水平成分の向き。直前 1 秒の平均）の差を円形平均した値。L = 1, 2, 4, 8, 16 m。論文の窓は L = 8 m",
+  "measurement": "2 回の通過（同じ場所を同じ向きで通った組）の、直前 L m の区間どうしを、歩いた道のりで点ごとに対応づけ、対応する点どうしの φ（端末姿勢の座標で見た地磁気の水平成分の向き。直前 1 秒の平均）の差を円形平均した値。L = 1, 2, 4, 8, 16 m。採用した窓は L = 8 m（学習データで選んだ）",
   "true_change_vs_attached_attitude": "付属の姿勢推定（地磁気も使う）で世界座標に直した向きと、端末姿勢の座標の向きの差 D の、対応する点どうしの差の円形平均。付属の姿勢推定を基準にした真のずれの変化",
   "true_change_vs_position_truth": "推定した速度と正解の速度の向きの差（正解の速さ 0.2 m/s 超の窓）の 300 秒の中心円形平均の、対応する点どうしの差の円形平均。位置の正解を基準にした真のずれの変化",
   "error": "|測定値 − 真のずれの変化|。error_median_deg は組単位の中央値",
@@ -13,7 +13,8 @@
    "ground_truth_position": "位置の正解で再訪を見つけた場合（検出の誤りを含まない上限）。0.25 m 間隔の格子で、点ごとの正解の位置の距離の平均が 1.0 m 未満、区間の向きの差が 30° 未満なら同じ向き、150° 超なら逆向き。時間差 20 秒以上",
    "detected": "位置補正の検出（磁場の並びの照合）が寄せた組。論文の数値はこちら"
   },
-  "slow_heading_error": "推定した速度と正解の速度の向きの差（方位誤差）の 300 秒の中心移動平均。系列ごとに二乗平均平方根を求め、系列の中央値で集計",
+  "long_term_heading_error": "数分以上かけて溜まる方位の誤差。計算上は、推定した速度と正解の速度の向きの差（方位誤差）の 300 秒の中心移動平均。系列ごとに二乗平均平方根を求め、系列の中央値で集計",
+  "heading_error_60s_window": "感度として測る、方位誤差の 60 秒の中心移動平均（1 分より長い方位誤差）。系列ごとに二乗平均平方根を求め、系列の中央値で集計",
   "arms": {
    "none": "補正なし",
    "proposal": "提案の方位補正（補正点だけをカルマンフィルタに入れる）",
@@ -21,7 +22,7 @@
    "proposal_plus_revisit": "提案の方位補正に再訪の測定を加える"
   },
   "comparison": "差は「後者 − 前者」を系列ごとに対にしたもの。after は再訪の測定を加えた側。HL は Hodges–Lehmann 推定量（負なら小さい）、hl_ci95 は系列のブートストラップ（2000 回）の 95% 区間",
-  "p_exact": "差が零（遅い方位誤差は 0.001° 未満、ATE は 1e-4 m 未満）の対を除いた対の両側 Wilcoxon 検定（exact）",
+  "p_exact": "差が零（長時間の方位誤差は 0.001° 未満、ATE は 1e-4 m 未満）の対を除いた対の両側 Wilcoxon 検定（exact）",
   "p_subject": "被験者ごとに差を平均し、被験者ごとに符号を入れ替える並べ替え検定。設計データ（34 被験者）は 20000 回の無作為抽出、評価データ（15 被験者）は全通り",
   "p_holm": "Holm 補正後の p。補正の族は holm_family に書いた",
   "w_m": 0.128,
@@ -2385,7 +2386,7 @@
    "ronin": {
     "n_series": 35,
     "n_subjects": 34,
-    "slow_heading_error_rms_deg": {
+    "long_term_heading_error_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 35,
       "median_before_deg": 4.437138790729486,
@@ -2646,7 +2647,7 @@
       "median_after_standard_ate_m": 6.870391061211548
      }
     },
-    "slow_heading_error_window_60s_rms_deg": {
+    "heading_error_60s_window_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 35,
       "median_before_deg": 6.2759828885557205,
@@ -2675,7 +2676,7 @@
     },
     "sensitivity": {
      "measurement_sd_5_6_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 35,
         "median_before_deg": 4.437138790729486,
@@ -2764,7 +2765,7 @@
       }
      },
      "measurement_sd_10_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 35,
         "median_before_deg": 4.437138790729486,
@@ -2853,7 +2854,7 @@
       }
      },
      "one_measurement_per_overlap_block": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 35,
         "median_before_deg": 4.437138790729486,
@@ -2943,7 +2944,7 @@
      }
     },
     "series_with_measurements_only": {
-     "slow_heading_error_rms_deg": {
+     "long_term_heading_error_rms_deg": {
       "n_series": 22,
       "median_before_deg": 3.894554129238699,
       "median_after_deg": 3.2982000321667955,
@@ -2968,7 +2969,7 @@
       "worst_series": "a044_2",
       "best_series": "a046_2"
      },
-     "slow_heading_error_rms_after_first_measurement_deg": {
+     "long_term_heading_error_rms_after_first_measurement_deg": {
       "n_series": 22,
       "median_before_deg": 3.7178310563888473,
       "median_after_deg": 3.0156432980441514,
@@ -3025,7 +3026,7 @@
     },
     "by_device": {
      "asus": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 19,
        "median_before_deg": 4.088994632675722,
        "median_after_deg": 2.85605111641914,
@@ -3081,7 +3082,7 @@
       }
      },
      "samsung": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 16,
        "median_before_deg": 4.798845192189868,
        "median_after_deg": 4.066750633923759,
@@ -3198,7 +3199,7 @@
    "eqnio": {
     "n_series": 35,
     "n_subjects": 34,
-    "slow_heading_error_rms_deg": {
+    "long_term_heading_error_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 35,
       "median_before_deg": 4.263710546798915,
@@ -3459,7 +3460,7 @@
       "median_after_standard_ate_m": 6.096245238752875
      }
     },
-    "slow_heading_error_window_60s_rms_deg": {
+    "heading_error_60s_window_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 35,
       "median_before_deg": 5.796382350684119,
@@ -3488,7 +3489,7 @@
     },
     "sensitivity": {
      "measurement_sd_5_6_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 35,
         "median_before_deg": 4.263710546798915,
@@ -3577,7 +3578,7 @@
       }
      },
      "measurement_sd_10_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 35,
         "median_before_deg": 4.263710546798915,
@@ -3666,7 +3667,7 @@
       }
      },
      "one_measurement_per_overlap_block": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 35,
         "median_before_deg": 4.263710546798915,
@@ -3756,7 +3757,7 @@
      }
     },
     "series_with_measurements_only": {
-     "slow_heading_error_rms_deg": {
+     "long_term_heading_error_rms_deg": {
       "n_series": 22,
       "median_before_deg": 4.276937978441396,
       "median_after_deg": 3.013765184465945,
@@ -3781,7 +3782,7 @@
       "worst_series": "a044_2",
       "best_series": "a046_2"
      },
-     "slow_heading_error_rms_after_first_measurement_deg": {
+     "long_term_heading_error_rms_after_first_measurement_deg": {
       "n_series": 22,
       "median_before_deg": 4.267210312201258,
       "median_after_deg": 3.0854885957263454,
@@ -3838,7 +3839,7 @@
     },
     "by_device": {
      "asus": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 19,
        "median_before_deg": 3.4695608163738823,
        "median_after_deg": 2.6522424171572063,
@@ -3894,7 +3895,7 @@
       }
      },
      "samsung": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 16,
        "median_before_deg": 4.9389676023505515,
        "median_after_deg": 4.2704985586678195,
@@ -4012,8 +4013,8 @@
     "n_series": 85,
     "n_series_with_measurement": 52,
     "n_subjects": 42,
-    "note": "RoNIN の学習に使った系列。補正なしの遅い方位誤差が小さい（中央値は設計データ 4.0° に対し 1.9°）ので、直す余地が小さい。再訪の測定だけを使った場合（補正点は使わない）の RoNIN の結果",
-    "slow_heading_error_rms_deg": {
+    "note": "RoNIN の学習に使った系列。補正なしの長時間の方位誤差が小さい（中央値は設計データ 4.0° に対し 1.9°）ので、直す余地が小さい。再訪の測定だけを使った場合（補正点は使わない）の RoNIN の結果",
+    "long_term_heading_error_rms_deg": {
      "revisit_only_vs_none": {
       "n_series": 85,
       "median_before_deg": 1.923871948986849,
@@ -4072,7 +4073,7 @@
      }
     },
     "series_with_measurements_only": {
-     "slow_heading_error_rms_deg": {
+     "long_term_heading_error_rms_deg": {
       "n_series": 52,
       "median_before_deg": 1.9582738579034218,
       "median_after_deg": 2.751914964883171,
@@ -4109,7 +4110,7 @@
    "ronin": {
     "n_series": 32,
     "n_subjects": 15,
-    "slow_heading_error_rms_deg": {
+    "long_term_heading_error_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 32,
       "median_before_deg": 5.967215136815847,
@@ -4502,7 +4503,7 @@
       "median_after_standard_ate_m": 8.33806870347261
      }
     },
-    "slow_heading_error_window_60s_rms_deg": {
+    "heading_error_60s_window_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 32,
       "median_before_deg": 8.556633391158687,
@@ -4532,7 +4533,7 @@
     },
     "sensitivity": {
      "measurement_sd_5_6_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 32,
         "median_before_deg": 5.967215136815847,
@@ -4596,7 +4597,7 @@
       }
      },
      "measurement_sd_10_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 32,
         "median_before_deg": 5.967215136815847,
@@ -4660,7 +4661,7 @@
       }
      },
      "one_measurement_per_overlap_block": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 32,
         "median_before_deg": 5.967215136815847,
@@ -4725,7 +4726,7 @@
      }
     },
     "series_with_measurements_only": {
-     "slow_heading_error_rms_deg": {
+     "long_term_heading_error_rms_deg": {
       "n_series": 22,
       "median_before_deg": 5.072714924701996,
       "median_after_deg": 4.315062004017333,
@@ -4751,7 +4752,7 @@
       "worst_series": "a006_2",
       "best_series": "a051_1"
      },
-     "slow_heading_error_rms_after_first_measurement_deg": {
+     "long_term_heading_error_rms_after_first_measurement_deg": {
       "n_series": 22,
       "median_before_deg": 6.206384677318391,
       "median_after_deg": 5.46512621497933,
@@ -4812,7 +4813,7 @@
     },
     "by_device": {
      "asus": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 20,
        "median_before_deg": 4.724547657027821,
        "median_after_deg": 4.315062004017333,
@@ -4872,7 +4873,7 @@
       }
      },
      "samsung": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 12,
        "median_before_deg": 6.567589618685037,
        "median_after_deg": 6.872530364320736,
@@ -4932,7 +4933,7 @@
       }
      }
     },
-    "by_device_note": "slow_heading_error_rms_deg は 再訪の測定を加えた − 提案、ate_m は 再訪の測定を加えた − 補正なし",
+    "by_device_note": "long_term_heading_error_rms_deg は 再訪の測定を加えた − 提案、ate_m は 再訪の測定を加えた − 補正なし",
     "leave_one_out": {
      "n_leave_one_out": 32,
      "hl_deg_range": [
@@ -4992,7 +4993,7 @@
    "eqnio": {
     "n_series": 32,
     "n_subjects": 15,
-    "slow_heading_error_rms_deg": {
+    "long_term_heading_error_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 32,
       "median_before_deg": 5.5149844904113845,
@@ -5385,7 +5386,7 @@
       "median_after_standard_ate_m": 7.993108993797805
      }
     },
-    "slow_heading_error_window_60s_rms_deg": {
+    "heading_error_60s_window_rms_deg": {
      "with_revisit_vs_proposal": {
       "n_series": 32,
       "median_before_deg": 7.89206179436262,
@@ -5415,7 +5416,7 @@
     },
     "sensitivity": {
      "measurement_sd_5_6_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 32,
         "median_before_deg": 5.5149844904113845,
@@ -5479,7 +5480,7 @@
       }
      },
      "measurement_sd_10_deg": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 32,
         "median_before_deg": 5.5149844904113845,
@@ -5543,7 +5544,7 @@
       }
      },
      "one_measurement_per_overlap_block": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "with_revisit_vs_proposal": {
         "n_series": 32,
         "median_before_deg": 5.5149844904113845,
@@ -5608,7 +5609,7 @@
      }
     },
     "series_with_measurements_only": {
-     "slow_heading_error_rms_deg": {
+     "long_term_heading_error_rms_deg": {
       "n_series": 22,
       "median_before_deg": 4.433377194578788,
       "median_after_deg": 3.709581294213113,
@@ -5634,7 +5635,7 @@
       "worst_series": "a006_2",
       "best_series": "a051_1"
      },
-     "slow_heading_error_rms_after_first_measurement_deg": {
+     "long_term_heading_error_rms_after_first_measurement_deg": {
       "n_series": 22,
       "median_before_deg": 5.855480898191738,
       "median_after_deg": 5.5002189132334065,
@@ -5695,7 +5696,7 @@
     },
     "by_device": {
      "asus": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 20,
        "median_before_deg": 3.9236536275128895,
        "median_after_deg": 3.709581294213113,
@@ -5755,7 +5756,7 @@
       }
      },
      "samsung": {
-      "slow_heading_error_rms_deg": {
+      "long_term_heading_error_rms_deg": {
        "n_series": 12,
        "median_before_deg": 8.835338064117657,
        "median_after_deg": 8.399423307552922,
@@ -5815,7 +5816,7 @@
       }
      }
     },
-    "by_device_note": "slow_heading_error_rms_deg は 再訪の測定を加えた − 提案、ate_m は 再訪の測定を加えた − 補正なし",
+    "by_device_note": "long_term_heading_error_rms_deg は 再訪の測定を加えた − 提案、ate_m は 再訪の測定を加えた − 補正なし",
     "leave_one_out": {
      "n_leave_one_out": 32,
      "hl_deg_range": [
@@ -5878,11 +5879,11 @@
   "stored_series_values_reproduce_summary": true,
   "leave_one_out_design_recomputed_from_stored_series_values": true,
   "used_measurements_design_recomputed_from_stored_pairs": true,
-  "paper_ledger": {
+  "paper_values": {
    "n_rows": 58,
    "n_matched": 57,
    "n_mismatched": 0,
-   "note": "論文の本文の数値と、この集計の対応する値が表示の桁で一致する"
+   "note": "論文の本文に載せた数値と、この集計の対応する値が表示の桁で一致する（照合できなかった 1 行は、一致・不一致のどちらにも数えていない）"
   }
  }
 }

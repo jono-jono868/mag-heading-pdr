@@ -245,7 +245,7 @@ def fig_s1(outdir, fname='s1_headroom.pdf', frac=0.8, **_):
     ax.set_xlim(-0.55, len(S1_BANDS) - 0.45)
     ax.set_ylim(-3.9, 0.35)                      # 下側は凡例の置き場
     ax.set_yticks([-3, -2, -1, 0])
-    ax.set_xlabel('直す方位誤差の成分（右ほど遅い）')
+    ax.set_xlabel('直す方位誤差の成分（右ほど長時間の変化）')
     ax.set_ylabel('ATE の差の代表値 [m]\n（理想の補正 − 補正なし）', linespacing=1.2)
     ax.set_title('方位誤差を帯域ごとに完全に直した場合\n印は差の代表値，棒は 95% 信頼区間', loc='left', linespacing=1.2)
     ax.legend(handles=handles[::-1], loc='lower right', frameon=False, handlelength=2.4, borderaxespad=0.2, labelspacing=0.25)

@@ -1,4 +1,4 @@
-split,group,n_series,n_subjects,slow_error_no_correction_median_deg,slow_error_adopted_median_deg,n_correction_points_median,n_series_with_0_or_1_points,n_series_with_0_points,n_series_same_device_samsung1
+split,group,n_series,n_subjects,long_term_error_no_correction_median_deg,long_term_error_adopted_median_deg,n_correction_points_median,n_series_with_0_or_1_points,n_series_with_0_points,n_series_same_device_samsung1
 design,all,35,34,4.03607122101991,4.437138790729486,4,14,6,16
 design,at_most_5,24,24,3.0132168987334187,3.209128841871242,3.5,10,4,10
 design,5_to_10,9,9,8.597411093571212,7.538444847514818,4,4,2,4

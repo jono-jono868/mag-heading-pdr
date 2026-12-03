@@ -1,0 +1,257 @@
+{
+ "description": "RoNIN と EqNIO の位置誤差を、正解で方位誤差の成分を除いて内訳に分けた集計。設計データは RoNIN と EqNIO、評価データは RoNIN だけ。正解を使う探索的な診断。",
+ "definitions": {
+  "heading_error": "方位誤差は、推定した速度の向きから正解の速度の向きを引いた角度（窓ごと）。正解の速度は位置の正解の差分から作る。正解の速さが 0.2 m/s 以下の窓は向きが定まらないので、移動平均に入れない",
+  "long_term_heading_error": "方位誤差の 300 秒の中心移動平均（円形平均。端では窓が短くなる。歩き始めからの一定のずれを含む）。数分以上かけて溜まる方位の誤差",
+  "heading_error_over_1min": "方位誤差の 60 秒の中心移動平均（長時間の方位誤差を含む）",
+  "short_term_heading_error": "方位誤差から長時間の方位誤差を引いた残り",
+  "ate_without_component": "推定した速度を、その成分だけ各時刻で逆向きに回してから積分し直した軌跡の ATE（RoNIN 公式の定義）。正解を使う診断で、実現できる手法ではない",
+  "ate_without_all_heading": "方位誤差のすべて（窓ごとの値そのもの）を回し戻した場合の ATE。方位が正解と一致するので、残るのは速さの誤差による分",
+  "parts": "分は、長い成分から順に除いた ATE の差。part_long_term = ATE − 長時間を除いた ATE、part_60s_to_300s = 長時間を除いた ATE − 1 分より長いものを除いた ATE、part_under_60s = 1 分より長いものを除いた ATE − すべてを除いた ATE、part_speed = すべてを除いた ATE。この 4 つを足すと ATE になる。part_rest = 長時間を除いた ATE = 後ろの 3 つの和（短時間の方位誤差と速さの誤差による分）",
+  "share_of_total_pct": "各分を全系列で合計し、ATE の合計に対する割合 [%] にしたもの",
+  "comparison": "系列ごとの差 EqNIO − RoNIN（負なら EqNIO が小さい）。hl_m は Hodges–Lehmann 推定量、hl_ci95_m は系列のブートストラップ（2000 回）の 95% 信頼区間",
+  "p_exact": "|差| < 1e-4 m を零として除いた対の両側 Wilcoxon 検定（正確な分布）",
+  "p_subject": "被験者ごとに差を平均して符号を入れ替える並べ替え検定（20000 回）",
+  "p_exact_holm": "長時間の分と長時間以外の分の 2 本に Holm 補正をかけた p。ほかの量は補正前の p",
+  "change": "評価データ: 除いたあとの ATE − 除く前の ATE の、系列ごとの差。HL と信頼区間は系列のブートストラップ。n_series_lower は差が負の系列の数"
+ },
+ "design": {
+  "n_series": 35,
+  "n_subjects": 34,
+  "ronin": {
+   "ate_m": {
+    "median_m": 3.515468394948718,
+    "mean_m": 3.798570416432051
+   },
+   "ate_without_long_term_m": {
+    "median_m": 3.3107270221395932,
+    "mean_m": 3.3456962746021026
+   },
+   "ate_without_over_1min_m": {
+    "median_m": 2.1317205257024567,
+    "mean_m": 2.3568036424544303
+   },
+   "ate_without_all_heading_m": {
+    "median_m": 1.7062223897014561,
+    "mean_m": 1.6550798909013873
+   },
+   "part_long_term_m": {
+    "median_m": 0.20918391790827573,
+    "mean_m": 0.45287414182994845,
+    "share_of_total_pct": 11.922225789757174
+   },
+   "part_rest_m": {
+    "median_m": 3.3107270221395932,
+    "mean_m": 3.3456962746021026,
+    "share_of_total_pct": 88.07777421024284
+   },
+   "part_60s_to_300s_m": {
+    "median_m": 0.595512228224941,
+    "mean_m": 0.9888926321476725,
+    "share_of_total_pct": 26.03328420265345
+   },
+   "part_under_60s_m": {
+    "median_m": 0.529062595908055,
+    "mean_m": 0.7017237515530426,
+    "share_of_total_pct": 18.473364308780216
+   },
+   "part_speed_m": {
+    "median_m": 1.7062223897014561,
+    "mean_m": 1.6550798909013873,
+    "share_of_total_pct": 43.57112569880916
+   }
+  },
+  "eqnio": {
+   "ate_m": {
+    "median_m": 3.1881332080507114,
+    "mean_m": 3.2216946276574308
+   },
+   "ate_without_long_term_m": {
+    "median_m": 2.69892591095123,
+    "mean_m": 2.7720469155684078
+   },
+   "ate_without_over_1min_m": {
+    "median_m": 1.7094980088453275,
+    "mean_m": 2.1093807250197805
+   },
+   "ate_without_all_heading_m": {
+    "median_m": 1.4377007925969767,
+    "mean_m": 1.5728613985584892
+   },
+   "part_long_term_m": {
+    "median_m": 0.22847448425280037,
+    "mean_m": 0.4496477120890232,
+    "share_of_total_pct": 13.956869413659248
+   },
+   "part_rest_m": {
+    "median_m": 2.69892591095123,
+    "mean_m": 2.7720469155684078,
+    "share_of_total_pct": 86.04313058634074
+   },
+   "part_60s_to_300s_m": {
+    "median_m": 0.30855986740796504,
+    "mean_m": 0.6626661905486275,
+    "share_of_total_pct": 20.568870334879243
+   },
+   "part_under_60s_m": {
+    "median_m": 0.21057111207329615,
+    "mean_m": 0.5365193264612911,
+    "share_of_total_pct": 16.653326539871557
+   },
+   "part_speed_m": {
+    "median_m": 1.4377007925969767,
+    "mean_m": 1.5728613985584892,
+    "share_of_total_pct": 48.82093371158996
+   }
+  },
+  "eqnio_minus_ronin": {
+   "ate_m": {
+    "n_series": 35,
+    "n_subjects": 34,
+    "n_nonzero": 35,
+    "hl_m": -0.40352603063518677,
+    "hl_ci95_m": [
+     -0.7564536854195096,
+     -0.11574579121202958
+    ],
+    "n_eqnio_lower": 25,
+    "n_eqnio_higher": 10,
+    "p_exact": 0.012395260331686586,
+    "p_subject": 0.0176
+   },
+   "part_long_term_m": {
+    "n_series": 35,
+    "n_subjects": 34,
+    "n_nonzero": 35,
+    "hl_m": 0.01566362785583736,
+    "hl_ci95_m": [
+     -0.06296607877442036,
+     0.07687144192368035
+    ],
+    "n_eqnio_lower": 15,
+    "n_eqnio_higher": 20,
+    "p_exact": 0.6562793096527457,
+    "p_subject": 0.95465,
+    "p_exact_holm": 0.6562793096527457
+   },
+   "part_rest_m": {
+    "n_series": 35,
+    "n_subjects": 34,
+    "n_nonzero": 35,
+    "hl_m": -0.39705422129822676,
+    "hl_ci95_m": [
+     -0.7249578074657632,
+     -0.08782252151053169
+    ],
+    "n_eqnio_lower": 24,
+    "n_eqnio_higher": 11,
+    "p_exact": 0.016599797061644495,
+    "p_subject": 0.0208,
+    "p_exact_holm": 0.03319959412328899
+   },
+   "part_60s_to_300s_m": {
+    "n_series": 35,
+    "n_subjects": 34,
+    "n_nonzero": 35,
+    "hl_m": -0.256375345805569,
+    "hl_ci95_m": [
+     -0.49725734777687214,
+     -0.06065880448461369
+    ],
+    "n_eqnio_lower": 21,
+    "n_eqnio_higher": 14,
+    "p_exact": 0.019122868834529072,
+    "p_subject": 0.0193
+   },
+   "part_under_60s_m": {
+    "n_series": 35,
+    "n_subjects": 34,
+    "n_nonzero": 35,
+    "hl_m": -0.09321856183933414,
+    "hl_ci95_m": [
+     -0.2534563414535508,
+     0.07539513102058197
+    ],
+    "n_eqnio_lower": 19,
+    "n_eqnio_higher": 16,
+    "p_exact": 0.2726097146514803,
+    "p_subject": 0.17195
+   },
+   "part_speed_m": {
+    "n_series": 35,
+    "n_subjects": 34,
+    "n_nonzero": 35,
+    "hl_m": -0.09664444051719896,
+    "hl_ci95_m": [
+     -0.22778919293086158,
+     0.06642359176436485
+    ],
+    "n_eqnio_lower": 21,
+    "n_eqnio_higher": 14,
+    "p_exact": 0.23828783858334646,
+    "p_subject": 0.3707
+   }
+  }
+ },
+ "test": {
+  "n_series": 32,
+  "n_subjects": 15,
+  "ronin": {
+   "ate_m": {
+    "median_m": 4.2545801064424875,
+    "mean_m": 5.140423814296571
+   },
+   "ate_without_long_term_m": {
+    "median_m": 3.361069648636093,
+    "mean_m": 4.653965910223306,
+    "change_hl_m": -0.39914893444463573,
+    "change_hl_ci95_m": [
+     -0.6936717217739281,
+     -0.22841969474333523
+    ],
+    "change_p_exact": 2.2688880562782288e-05,
+    "n_series_lower": 29,
+    "n_nonzero": 32
+   },
+   "ate_without_over_1min_m": {
+    "median_m": 2.5901327132943215,
+    "mean_m": 3.8204936368156055,
+    "change_hl_m": -1.0727960894326314,
+    "change_hl_ci95_m": [
+     -1.632493983094221,
+     -0.5977078792961404
+    ],
+    "change_p_exact": 4.0978193283081055e-08,
+    "n_series_lower": 30,
+    "n_nonzero": 32
+   },
+   "ate_without_all_heading_m": {
+    "median_m": 2.1193111506339903,
+    "mean_m": 2.658889542856145,
+    "change_hl_m": -1.9186146193718878,
+    "change_hl_ci95_m": [
+     -2.991002524909493,
+     -1.346419581483226
+    ],
+    "change_p_exact": 1.3969838619232178e-09,
+    "n_series_lower": 31,
+    "n_nonzero": 32
+   }
+  }
+ },
+ "reproduction": {
+  "design": {
+   "command": "python -m paper.error_breakdown --split design",
+   "n_series": 35,
+   "max_abs_diff_per_series_m": 0.0,
+   "max_abs_diff_summary": 1.4210854715202004e-14,
+   "max_abs_diff_tests": 0,
+   "max_abs_diff_headroom_design_m": 0.0,
+   "note": "公開側のコマンドで、論文の計算に使った速度のキャッシュから再計算し、ここの値と比べた。速度のキャッシュ自体は、このリポジトリのコマンドで作り直していない"
+  },
+  "test": {
+   "status": "評価データでは、このリポジトリのコマンドを実行していない。保存済みの結果から取った",
+   "max_abs_diff_headroom_test_vs_saved_m": 0.0
+  }
+ }
+}

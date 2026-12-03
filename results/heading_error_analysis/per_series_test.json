@@ -1,5 +1,5 @@
 {
- "description": "評価データの系列ごとの遅い方位誤差（RMS [°]）。補正なしと採用した設定。group は補正なしの値による群（at_most_5・5_to_10・over_10）",
+ "description": "評価データの系列ごとの長時間の方位誤差（RMS [°]）。補正なしと採用した設定。group は補正なしの値による群（at_most_5・5_to_10・over_10）",
  "series": [
   {
    "name": "a006_2",
@@ -7,8 +7,8 @@
    "device": "samsung1",
    "n_correction_points": 1,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 6.7059,
-   "slow_error_adopted_deg": 6.7059
+   "long_term_error_no_correction_deg": 6.7059,
+   "long_term_error_adopted_deg": 6.7059
   },
   {
    "name": "a019_3",
@@ -16,8 +16,8 @@
    "device": "samsung1",
    "n_correction_points": 0,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 5.8346,
-   "slow_error_adopted_deg": 5.8346
+   "long_term_error_no_correction_deg": 5.8346,
+   "long_term_error_adopted_deg": 5.8346
   },
   {
    "name": "a024_1",
@@ -25,8 +25,8 @@
    "device": "samsung1",
    "n_correction_points": 0,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 4.8186,
-   "slow_error_adopted_deg": 4.8186
+   "long_term_error_no_correction_deg": 4.8186,
+   "long_term_error_adopted_deg": 4.8186
   },
   {
    "name": "a024_3",
@@ -34,8 +34,8 @@
    "device": "samsung1",
    "n_correction_points": 0,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 1.7897,
-   "slow_error_adopted_deg": 1.7897
+   "long_term_error_no_correction_deg": 1.7897,
+   "long_term_error_adopted_deg": 1.7897
   },
   {
    "name": "a029_1",
@@ -43,8 +43,8 @@
    "device": "samsung1",
    "n_correction_points": 1,
    "group": "over_10",
-   "slow_error_no_correction_deg": 21.9528,
-   "slow_error_adopted_deg": 21.9528
+   "long_term_error_no_correction_deg": 21.9528,
+   "long_term_error_adopted_deg": 21.9528
   },
   {
    "name": "a029_2",
@@ -52,8 +52,8 @@
    "device": "samsung1",
    "n_correction_points": 0,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 6.4293,
-   "slow_error_adopted_deg": 6.4293
+   "long_term_error_no_correction_deg": 6.4293,
+   "long_term_error_adopted_deg": 6.4293
   },
   {
    "name": "a032_1",
@@ -61,8 +61,8 @@
    "device": "asus4",
    "n_correction_points": 3,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 8.2619,
-   "slow_error_adopted_deg": 8.3323
+   "long_term_error_no_correction_deg": 8.2619,
+   "long_term_error_adopted_deg": 8.3323
   },
   {
    "name": "a032_3",
@@ -70,8 +70,8 @@
    "device": "asus4",
    "n_correction_points": 3,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 8.7416,
-   "slow_error_adopted_deg": 8.6422
+   "long_term_error_no_correction_deg": 8.7416,
+   "long_term_error_adopted_deg": 8.6422
   },
   {
    "name": "a042_2",
@@ -79,8 +79,8 @@
    "device": "asus4",
    "n_correction_points": 4,
    "group": "over_10",
-   "slow_error_no_correction_deg": 14.9942,
-   "slow_error_adopted_deg": 14.8678
+   "long_term_error_no_correction_deg": 14.9942,
+   "long_term_error_adopted_deg": 14.8678
   },
   {
    "name": "a049_1",
@@ -88,8 +88,8 @@
    "device": "asus7",
    "n_correction_points": 1,
    "group": "over_10",
-   "slow_error_no_correction_deg": 18.6428,
-   "slow_error_adopted_deg": 18.6428
+   "long_term_error_no_correction_deg": 18.6428,
+   "long_term_error_adopted_deg": 18.6428
   },
   {
    "name": "a049_2",
@@ -97,8 +97,8 @@
    "device": "asus7",
    "n_correction_points": 13,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 2.9232,
-   "slow_error_adopted_deg": 1.2661
+   "long_term_error_no_correction_deg": 2.9232,
+   "long_term_error_adopted_deg": 1.2661
   },
   {
    "name": "a049_3",
@@ -106,8 +106,8 @@
    "device": "asus7",
    "n_correction_points": 32,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 3.1106,
-   "slow_error_adopted_deg": 0.4664
+   "long_term_error_no_correction_deg": 3.1106,
+   "long_term_error_adopted_deg": 0.4664
   },
   {
    "name": "a050_1",
@@ -115,8 +115,8 @@
    "device": "samsung1",
    "n_correction_points": 1,
    "group": "over_10",
-   "slow_error_no_correction_deg": 10.5726,
-   "slow_error_adopted_deg": 10.5726
+   "long_term_error_no_correction_deg": 10.5726,
+   "long_term_error_adopted_deg": 10.5726
   },
   {
    "name": "a050_3",
@@ -124,8 +124,8 @@
    "device": "samsung1",
    "n_correction_points": 0,
    "group": "over_10",
-   "slow_error_no_correction_deg": 14.1718,
-   "slow_error_adopted_deg": 14.1718
+   "long_term_error_no_correction_deg": 14.1718,
+   "long_term_error_adopted_deg": 14.1718
   },
   {
    "name": "a051_1",
@@ -133,8 +133,8 @@
    "device": "asus4",
    "n_correction_points": 10,
    "group": "over_10",
-   "slow_error_no_correction_deg": 17.7375,
-   "slow_error_adopted_deg": 17.1452
+   "long_term_error_no_correction_deg": 17.7375,
+   "long_term_error_adopted_deg": 17.1452
   },
   {
    "name": "a051_2",
@@ -142,8 +142,8 @@
    "device": "asus4",
    "n_correction_points": 0,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 5.3268,
-   "slow_error_adopted_deg": 5.3268
+   "long_term_error_no_correction_deg": 5.3268,
+   "long_term_error_adopted_deg": 5.3268
   },
   {
    "name": "a051_3",
@@ -151,8 +151,8 @@
    "device": "asus4",
    "n_correction_points": 0,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 4.7367,
-   "slow_error_adopted_deg": 4.7367
+   "long_term_error_no_correction_deg": 4.7367,
+   "long_term_error_adopted_deg": 4.7367
   },
   {
    "name": "a052_2",
@@ -160,8 +160,8 @@
    "device": "samsung1",
    "n_correction_points": 3,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 7.9436,
-   "slow_error_adopted_deg": 7.9732
+   "long_term_error_no_correction_deg": 7.9436,
+   "long_term_error_adopted_deg": 7.9732
   },
   {
    "name": "a053_1",
@@ -169,8 +169,8 @@
    "device": "asus4",
    "n_correction_points": 0,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 7.7429,
-   "slow_error_adopted_deg": 7.7429
+   "long_term_error_no_correction_deg": 7.7429,
+   "long_term_error_adopted_deg": 7.7429
   },
   {
    "name": "a053_2",
@@ -178,8 +178,8 @@
    "device": "asus4",
    "n_correction_points": 6,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 3.5222,
-   "slow_error_adopted_deg": 4.7124
+   "long_term_error_no_correction_deg": 3.5222,
+   "long_term_error_adopted_deg": 4.7124
   },
   {
    "name": "a053_3",
@@ -187,8 +187,8 @@
    "device": "asus4",
    "n_correction_points": 11,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 2.1681,
-   "slow_error_adopted_deg": 2.3279
+   "long_term_error_no_correction_deg": 2.1681,
+   "long_term_error_adopted_deg": 2.3279
   },
   {
    "name": "a054_1",
@@ -196,8 +196,8 @@
    "device": "asus4",
    "n_correction_points": 1,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 4.286,
-   "slow_error_adopted_deg": 4.286
+   "long_term_error_no_correction_deg": 4.286,
+   "long_term_error_adopted_deg": 4.286
   },
   {
    "name": "a054_2",
@@ -205,8 +205,8 @@
    "device": "asus4",
    "n_correction_points": 9,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 3.345,
-   "slow_error_adopted_deg": 2.9284
+   "long_term_error_no_correction_deg": 3.345,
+   "long_term_error_adopted_deg": 2.9284
   },
   {
    "name": "a054_3",
@@ -214,8 +214,8 @@
    "device": "asus4",
    "n_correction_points": 2,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 2.3211,
-   "slow_error_adopted_deg": 2.6386
+   "long_term_error_no_correction_deg": 2.3211,
+   "long_term_error_adopted_deg": 2.6386
   },
   {
    "name": "a055_2",
@@ -223,8 +223,8 @@
    "device": "asus3",
    "n_correction_points": 8,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 2.4218,
-   "slow_error_adopted_deg": 2.7896
+   "long_term_error_no_correction_deg": 2.4218,
+   "long_term_error_adopted_deg": 2.7896
   },
   {
    "name": "a055_3",
@@ -232,8 +232,8 @@
    "device": "asus3",
    "n_correction_points": 13,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 0.9108,
-   "slow_error_adopted_deg": 2.412
+   "long_term_error_no_correction_deg": 0.9108,
+   "long_term_error_adopted_deg": 2.412
   },
   {
    "name": "a057_1",
@@ -241,8 +241,8 @@
    "device": "samsung1",
    "n_correction_points": 7,
    "group": "over_10",
-   "slow_error_no_correction_deg": 14.6028,
-   "slow_error_adopted_deg": 13.6814
+   "long_term_error_no_correction_deg": 14.6028,
+   "long_term_error_adopted_deg": 13.6814
   },
   {
    "name": "a057_2",
@@ -250,8 +250,8 @@
    "device": "samsung1",
    "n_correction_points": 0,
    "group": "at_most_5",
-   "slow_error_no_correction_deg": 4.086,
-   "slow_error_adopted_deg": 4.086
+   "long_term_error_no_correction_deg": 4.086,
+   "long_term_error_adopted_deg": 4.086
   },
   {
    "name": "a057_3",
@@ -259,8 +259,8 @@
    "device": "samsung1",
    "n_correction_points": 0,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 6.2658,
-   "slow_error_adopted_deg": 6.2658
+   "long_term_error_no_correction_deg": 6.2658,
+   "long_term_error_adopted_deg": 6.2658
   },
   {
    "name": "a058_1",
@@ -268,8 +268,8 @@
    "device": "asus4",
    "n_correction_points": 11,
    "group": "over_10",
-   "slow_error_no_correction_deg": 18.7173,
-   "slow_error_adopted_deg": 17.9644
+   "long_term_error_no_correction_deg": 18.7173,
+   "long_term_error_adopted_deg": 17.9644
   },
   {
    "name": "a058_2",
@@ -277,8 +277,8 @@
    "device": "asus4",
    "n_correction_points": 22,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 6.0609,
-   "slow_error_adopted_deg": 3.3954
+   "long_term_error_no_correction_deg": 6.0609,
+   "long_term_error_adopted_deg": 3.3954
   },
   {
    "name": "a058_3",
@@ -286,8 +286,8 @@
    "device": "asus4",
    "n_correction_points": 26,
    "group": "5_to_10",
-   "slow_error_no_correction_deg": 9.0233,
-   "slow_error_adopted_deg": 6.0998
+   "long_term_error_no_correction_deg": 9.0233,
+   "long_term_error_adopted_deg": 6.0998
   }
  ]
 }

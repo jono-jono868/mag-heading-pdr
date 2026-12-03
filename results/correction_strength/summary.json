@@ -1,12 +1,12 @@
 {
- "description": "補正を強くした 2 つの方式（観測雑音 7.5°、直近 3 点の中央値）と採用した設定の比較。設計データ・学習データでの探索的な分析で、評価データでは試していない。集計した値、系列ごとの値は per_series_*.json、図 2 の元データは figure_data_*.json",
+ "description": "補正を強くした 2 つの方式（観測雑音 7.5°、直近 3 点の中央値）と採用した設定の比較。設計データ・学習データでの探索的な分析で、評価データでは試していない。集計した値、系列ごとの値は per_series_*.json、図 2 の元データ（紙面のため本文から外した補足）は figure_data_*.json",
  "constants": {
   "observation_noise_adopted_deg": 29.8,
   "observation_noise_small_deg": 7.5,
   "median_window_points": 3,
   "huber_c": 1.345,
   "correction_point_error_threshold_deg": 5.33,
-  "zero_difference_slow_error_deg": 0.001,
+  "zero_difference_long_term_error_deg": 0.001,
   "zero_difference_position_error_m": 0.0001,
   "large_change_m": 0.128,
   "non_inferiority_margin_m": 0.0295,
@@ -18,7 +18,7 @@
   }
  },
  "definitions": {
-  "groups": "補正なしの遅い方位誤差（RMS）による事後の層別。設計データは 5° 以下・5° 超 10° 以下・10° 超、学習データは 10° 超とそれ以外（10° 以下）。探索的な分析",
+  "groups": "補正なしの長時間の方位誤差（RMS）による事後の層別。設計データは 5° 以下・5° 超 10° 以下・10° 超、学習データは 10° 超とそれ以外（10° 以下）。探索的な分析",
   "adopted": "提案した方位補正の採用した設定（観測雑音の標準偏差 29.8°）",
   "observation_noise_7_5deg": "カルマンフィルタ・補正点・外れ値への重みの下げ方は採用した設定のまま、観測雑音の標準偏差だけを 7.5° にした",
   "median_of_last_3": "補正点ごとに、直近 3 点の補正点の観測が示す方位のずれ（最初の補正点の観測との差）の円形の中央値に補正角を合わせ直し、次の補正点まで保持する。補正点が 2 点のあいだは円形平均、1 点のあいだは 0。最初の補正点より前は 0",
@@ -27,7 +27,7 @@
   "drop_jumps": "観測が示すずれが、いまの補正角から閾値を超えて跳ぶ補正点は使わず保留し、次の補正点が閾値以内で一致したら 2 点の円形平均に合わせる。閾値は、学習データのずれの小さい群での跳びの頑健な標準偏差 σ（MAD×1.4826）の 2.5・3・4 倍。変種",
   "difference": "方式 − 採用した設定。負なら小さい。HL は Hodges–Lehmann 推定量。changed_only は零でない対（|差| が閾値以上）だけの HL と Wilcoxon 検定の p（exact。零でない対が 50 を超えるときは正規近似。多重比較の補正前）。all_pairs は全系列の HL と系列のブートストラップの 95% 信頼区間。変化した系列が 6 以下の群は test_valid が false で検定が成り立たない",
   "subject_level_p": "被験者ごとに差の平均を取り、符号を入れ替える全通りで数えた両側 p",
-  "holm": "学習データの 10° 超の群で試した 7 通りの、遅い方位誤差の差の p に Holm の方法をかけた値",
+  "holm": "学習データの 10° 超の群で試した 7 通りの、長時間の方位誤差の差の p に Holm の方法をかけた値",
   "position_error": "ATE（RoNIN 公式の定義）[m]",
   "correction_points": "設計データは直進判定器と評価器が選んだ補正点。学習データは正解の直進区間を候補にし、評価器は被験者単位の交差検証の予測を使った再構成で、実際の運用より有利。学習データは RoNIN の学習に使った系列"
  },
@@ -38,45 +38,45 @@
     "n_series": 2,
     "medians": {
      "no_correction": {
-      "slow_error_deg": 21.182067330947447,
+      "long_term_error_deg": 21.182067330947447,
       "ate_m": 6.306300338372088
      },
      "adopted": {
-      "slow_error_deg": 15.806699959818873,
+      "long_term_error_deg": 15.806699959818873,
       "ate_m": 5.578534693227535
      },
      "observation_noise_7_5deg": {
-      "slow_error_deg": 8.932908523207061,
+      "long_term_error_deg": 8.932908523207061,
       "ate_m": 4.524790666403895
      },
      "latest_1_point": {
-      "slow_error_deg": 7.0635075948691295,
+      "long_term_error_deg": 7.0635075948691295,
       "ate_m": 4.396073523315325
      },
      "median_of_last_3": {
-      "slow_error_deg": 9.201567589881186,
+      "long_term_error_deg": 9.201567589881186,
       "ate_m": 4.202506063420912
      },
      "median_of_last_5": {
-      "slow_error_deg": 12.88947913082216,
+      "long_term_error_deg": 12.88947913082216,
       "ate_m": 5.195115674865242
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error_deg": 7.0635075948691295,
+      "long_term_error_deg": 7.0635075948691295,
       "ate_m": 4.396073523315325
      },
      "drop_jumps_3_sigma": {
-      "slow_error_deg": 7.0635075948691295,
+      "long_term_error_deg": 7.0635075948691295,
       "ate_m": 4.396073523315325
      },
      "drop_jumps_4_sigma": {
-      "slow_error_deg": 7.0635075948691295,
+      "long_term_error_deg": 7.0635075948691295,
       "ate_m": 4.396073523315325
      }
     },
     "differences_vs_adopted": {
      "observation_noise_7_5deg": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 2
       },
       "position_error": {
@@ -84,7 +84,7 @@
       }
      },
      "median_of_last_3": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 2
       },
       "position_error": {
@@ -93,7 +93,7 @@
      }
     },
     "median_of_last_3_vs_no_correction": {
-     "slow_error": {
+     "long_term_error": {
       "n_series": 2
      },
      "position_error": {
@@ -106,45 +106,45 @@
     "n_series": 9,
     "medians": {
      "no_correction": {
-      "slow_error_deg": 8.597411093571212,
+      "long_term_error_deg": 8.597411093571212,
       "ate_m": 4.114317269187338
      },
      "adopted": {
-      "slow_error_deg": 7.538444847514818,
+      "long_term_error_deg": 7.538444847514818,
       "ate_m": 3.975116203328167
      },
      "observation_noise_7_5deg": {
-      "slow_error_deg": 6.3710298358529975,
+      "long_term_error_deg": 6.3710298358529975,
       "ate_m": 3.706925291315156
      },
      "latest_1_point": {
-      "slow_error_deg": 7.538444847514818,
+      "long_term_error_deg": 7.538444847514818,
       "ate_m": 3.729775253276703
      },
      "median_of_last_3": {
-      "slow_error_deg": 7.538444847514818,
+      "long_term_error_deg": 7.538444847514818,
       "ate_m": 3.488978173539904
      },
      "median_of_last_5": {
-      "slow_error_deg": 7.538444847514818,
+      "long_term_error_deg": 7.538444847514818,
       "ate_m": 3.651494981026822
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error_deg": 7.538444847514818,
+      "long_term_error_deg": 7.538444847514818,
       "ate_m": 3.729775253276703
      },
      "drop_jumps_3_sigma": {
-      "slow_error_deg": 7.538444847514818,
+      "long_term_error_deg": 7.538444847514818,
       "ate_m": 3.729775253276703
      },
      "drop_jumps_4_sigma": {
-      "slow_error_deg": 7.538444847514818,
+      "long_term_error_deg": 7.538444847514818,
       "ate_m": 3.729775253276703
      }
     },
     "differences_vs_adopted": {
      "observation_noise_7_5deg": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 9,
        "n_changed": 5,
        "n_unchanged": 4,
@@ -190,7 +190,7 @@
       }
      },
      "median_of_last_3": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 9,
        "n_changed": 5,
        "n_unchanged": 4,
@@ -237,7 +237,7 @@
      }
     },
     "median_of_last_3_vs_no_correction": {
-     "slow_error": {
+     "long_term_error": {
       "n_series": 9,
       "n_changed": 5,
       "n_unchanged": 4,
@@ -289,45 +289,45 @@
     "n_series": 24,
     "medians": {
      "no_correction": {
-      "slow_error_deg": 3.0132168987334187,
+      "long_term_error_deg": 3.0132168987334187,
       "ate_m": 3.1916033919044144
      },
      "adopted": {
-      "slow_error_deg": 3.209128841871242,
+      "long_term_error_deg": 3.209128841871242,
       "ate_m": 3.196877666505942
      },
      "observation_noise_7_5deg": {
-      "slow_error_deg": 4.6487280801002715,
+      "long_term_error_deg": 4.6487280801002715,
       "ate_m": 3.5058984168067333
      },
      "latest_1_point": {
-      "slow_error_deg": 4.436201449102798,
+      "long_term_error_deg": 4.436201449102798,
       "ate_m": 4.095452316361922
      },
      "median_of_last_3": {
-      "slow_error_deg": 4.0675566820923255,
+      "long_term_error_deg": 4.0675566820923255,
       "ate_m": 3.595736409270902
      },
      "median_of_last_5": {
-      "slow_error_deg": 4.096559861233066,
+      "long_term_error_deg": 4.096559861233066,
       "ate_m": 3.5148991270718772
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error_deg": 4.359152605045891,
+      "long_term_error_deg": 4.359152605045891,
       "ate_m": 4.095452316361922
      },
      "drop_jumps_3_sigma": {
-      "slow_error_deg": 4.359152605045891,
+      "long_term_error_deg": 4.359152605045891,
       "ate_m": 4.095452316361922
      },
      "drop_jumps_4_sigma": {
-      "slow_error_deg": 4.359152605045891,
+      "long_term_error_deg": 4.359152605045891,
       "ate_m": 4.095452316361922
      }
     },
     "differences_vs_adopted": {
      "observation_noise_7_5deg": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 24,
        "n_changed": 13,
        "n_unchanged": 11,
@@ -373,7 +373,7 @@
       }
      },
      "median_of_last_3": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 24,
        "n_changed": 14,
        "n_unchanged": 10,
@@ -420,7 +420,7 @@
      }
     },
     "median_of_last_3_vs_no_correction": {
-     "slow_error": {
+     "long_term_error": {
       "n_series": 24,
       "n_changed": 14,
       "n_unchanged": 10,
@@ -472,45 +472,45 @@
     "n_series": 35,
     "medians": {
      "no_correction": {
-      "slow_error_deg": 4.03607122101991,
+      "long_term_error_deg": 4.03607122101991,
       "ate_m": 3.515468394948718
      },
      "adopted": {
-      "slow_error_deg": 4.437138790729486,
+      "long_term_error_deg": 4.437138790729486,
       "ate_m": 3.491167134323391
      },
      "observation_noise_7_5deg": {
-      "slow_error_deg": 4.874802627892844,
+      "long_term_error_deg": 4.874802627892844,
       "ate_m": 3.515468394948718
      },
      "latest_1_point": {
-      "slow_error_deg": 4.834862693933902,
+      "long_term_error_deg": 4.834862693933902,
       "ate_m": 3.729775253276703
      },
      "median_of_last_3": {
-      "slow_error_deg": 4.397996525530135,
+      "long_term_error_deg": 4.397996525530135,
       "ate_m": 3.515468394948718
      },
      "median_of_last_5": {
-      "slow_error_deg": 4.549606249272374,
+      "long_term_error_deg": 4.549606249272374,
       "ate_m": 3.651494981026822
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error_deg": 4.747849910928168,
+      "long_term_error_deg": 4.747849910928168,
       "ate_m": 3.729775253276703
      },
      "drop_jumps_3_sigma": {
-      "slow_error_deg": 4.747849910928168,
+      "long_term_error_deg": 4.747849910928168,
       "ate_m": 3.729775253276703
      },
      "drop_jumps_4_sigma": {
-      "slow_error_deg": 4.747849910928168,
+      "long_term_error_deg": 4.747849910928168,
       "ate_m": 3.729775253276703
      }
     },
     "differences_vs_adopted": {
      "observation_noise_7_5deg": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 35,
        "n_changed": 20,
        "n_unchanged": 15,
@@ -556,7 +556,7 @@
       }
      },
      "median_of_last_3": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 35,
        "n_changed": 21,
        "n_unchanged": 14,
@@ -603,7 +603,7 @@
      }
     },
     "median_of_last_3_vs_no_correction": {
-     "slow_error": {
+     "long_term_error": {
       "n_series": 35,
       "n_changed": 21,
       "n_unchanged": 14,
@@ -657,45 +657,45 @@
     "n_series": 17,
     "medians": {
      "no_correction": {
-      "slow_error_deg": 21.51228546251659,
+      "long_term_error_deg": 21.51228546251659,
       "ate_m": 5.5300579451142955
      },
      "adopted": {
-      "slow_error_deg": 17.281780910459556,
+      "long_term_error_deg": 17.281780910459556,
       "ate_m": 4.999182594703866
      },
      "observation_noise_7_5deg": {
-      "slow_error_deg": 13.252729477842111,
+      "long_term_error_deg": 13.252729477842111,
       "ate_m": 4.777506560882519
      },
      "latest_1_point": {
-      "slow_error_deg": 11.618638310892607,
+      "long_term_error_deg": 11.618638310892607,
       "ate_m": 5.603927697464697
      },
      "median_of_last_3": {
-      "slow_error_deg": 11.62063056194691,
+      "long_term_error_deg": 11.62063056194691,
       "ate_m": 4.4353564887877
      },
      "median_of_last_5": {
-      "slow_error_deg": 11.793348687015206,
+      "long_term_error_deg": 11.793348687015206,
       "ate_m": 4.92661551717662
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error_deg": 11.618638310892607,
+      "long_term_error_deg": 11.618638310892607,
       "ate_m": 5.361252181075298
      },
      "drop_jumps_3_sigma": {
-      "slow_error_deg": 11.618638310892607,
+      "long_term_error_deg": 11.618638310892607,
       "ate_m": 5.603927697464697
      },
      "drop_jumps_4_sigma": {
-      "slow_error_deg": 11.618638310892607,
+      "long_term_error_deg": 11.618638310892607,
       "ate_m": 5.603927697464697
      }
     },
     "differences_vs_adopted": {
      "observation_noise_7_5deg": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 17,
        "n_changed": 13,
        "n_unchanged": 4,
@@ -741,7 +741,7 @@
       }
      },
      "median_of_last_3": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 17,
        "n_changed": 13,
        "n_unchanged": 4,
@@ -787,7 +787,7 @@
       }
      },
      "latest_1_point": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 17,
        "n_changed": 13,
        "n_unchanged": 4,
@@ -833,7 +833,7 @@
       }
      },
      "median_of_last_5": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 17,
        "n_changed": 13,
        "n_unchanged": 4,
@@ -879,7 +879,7 @@
       }
      },
      "drop_jumps_3_sigma": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 17,
        "n_changed": 13,
        "n_unchanged": 4,
@@ -925,7 +925,7 @@
       }
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 17,
        "n_changed": 13,
        "n_unchanged": 4,
@@ -971,7 +971,7 @@
       }
      },
      "drop_jumps_4_sigma": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 17,
        "n_changed": 13,
        "n_unchanged": 4,
@@ -1018,7 +1018,7 @@
      }
     },
     "median_of_last_3_vs_no_correction": {
-     "slow_error": {
+     "long_term_error": {
       "n_series": 17,
       "n_changed": 13,
       "n_unchanged": 4,
@@ -1070,45 +1070,45 @@
     "n_series": 68,
     "medians": {
      "no_correction": {
-      "slow_error_deg": 1.4562519299367178,
+      "long_term_error_deg": 1.4562519299367178,
       "ate_m": 1.254750268335831
      },
      "adopted": {
-      "slow_error_deg": 1.5267811024550935,
+      "long_term_error_deg": 1.5267811024550935,
       "ate_m": 1.3199800876930947
      },
      "observation_noise_7_5deg": {
-      "slow_error_deg": 2.125929036789747,
+      "long_term_error_deg": 2.125929036789747,
       "ate_m": 1.914669146999981
      },
      "latest_1_point": {
-      "slow_error_deg": 3.5645798381542697,
+      "long_term_error_deg": 3.5645798381542697,
       "ate_m": 3.0816395708184015
      },
      "median_of_last_3": {
-      "slow_error_deg": 3.261843549481567,
+      "long_term_error_deg": 3.261843549481567,
       "ate_m": 2.404512848836589
      },
      "median_of_last_5": {
-      "slow_error_deg": 3.0154484811372133,
+      "long_term_error_deg": 3.0154484811372133,
       "ate_m": 2.1737381389738815
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error_deg": 3.1107790983156587,
+      "long_term_error_deg": 3.1107790983156587,
       "ate_m": 2.6451831594608644
      },
      "drop_jumps_3_sigma": {
-      "slow_error_deg": 3.236212711855077,
+      "long_term_error_deg": 3.236212711855077,
       "ate_m": 2.8747982393130904
      },
      "drop_jumps_4_sigma": {
-      "slow_error_deg": 3.35244048749549,
+      "long_term_error_deg": 3.35244048749549,
       "ate_m": 3.007635912574505
      }
     },
     "differences_vs_adopted": {
      "observation_noise_7_5deg": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 68,
        "n_changed": 54,
        "n_unchanged": 14,
@@ -1154,7 +1154,7 @@
       }
      },
      "median_of_last_3": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 68,
        "n_changed": 54,
        "n_unchanged": 14,
@@ -1201,7 +1201,7 @@
      }
     },
     "median_of_last_3_vs_no_correction": {
-     "slow_error": {
+     "long_term_error": {
       "n_series": 68,
       "n_changed": 54,
       "n_unchanged": 14,
@@ -1253,45 +1253,45 @@
     "n_series": 85,
     "medians": {
      "no_correction": {
-      "slow_error_deg": 1.923871948986849,
+      "long_term_error_deg": 1.923871948986849,
       "ate_m": 1.5185298972045524
      },
      "adopted": {
-      "slow_error_deg": 2.1314865090331097,
+      "long_term_error_deg": 2.1314865090331097,
       "ate_m": 1.8047253711951068
      },
      "observation_noise_7_5deg": {
-      "slow_error_deg": 3.0140772931875373,
+      "long_term_error_deg": 3.0140772931875373,
       "ate_m": 2.1805663062767597
      },
      "latest_1_point": {
-      "slow_error_deg": 4.541169997495443,
+      "long_term_error_deg": 4.541169997495443,
       "ate_m": 3.465576840249559
      },
      "median_of_last_3": {
-      "slow_error_deg": 4.135247607061265,
+      "long_term_error_deg": 4.135247607061265,
       "ate_m": 3.049625079063894
      },
      "median_of_last_5": {
-      "slow_error_deg": 3.7961037259503096,
+      "long_term_error_deg": 3.7961037259503096,
       "ate_m": 2.521736492213037
      },
      "drop_jumps_2_5_sigma": {
-      "slow_error_deg": 4.0529658455236595,
+      "long_term_error_deg": 4.0529658455236595,
       "ate_m": 3.16284603208669
      },
      "drop_jumps_3_sigma": {
-      "slow_error_deg": 4.192390492345184,
+      "long_term_error_deg": 4.192390492345184,
       "ate_m": 3.4363545561630118
      },
      "drop_jumps_4_sigma": {
-      "slow_error_deg": 4.416850886371553,
+      "long_term_error_deg": 4.416850886371553,
       "ate_m": 3.462106204268085
      }
     },
     "differences_vs_adopted": {
      "observation_noise_7_5deg": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 85,
        "n_changed": 67,
        "n_unchanged": 18,
@@ -1337,7 +1337,7 @@
       }
      },
      "median_of_last_3": {
-      "slow_error": {
+      "long_term_error": {
        "n_series": 85,
        "n_changed": 67,
        "n_unchanged": 18,
@@ -1384,7 +1384,7 @@
      }
     },
     "median_of_last_3_vs_no_correction": {
-     "slow_error": {
+     "long_term_error": {
       "n_series": 85,
       "n_changed": 67,
       "n_unchanged": 18,
@@ -1438,45 +1438,45 @@
   "n_subjects": 14,
   "methods": {
    "observation_noise_7_5deg": {
-    "p_slow_error_before_correction": 0.010498046875,
-    "p_slow_error_holm": 0.073486328125,
-    "p_slow_error_subject_level": 0.00390625,
+    "p_long_term_error_before_correction": 0.010498046875,
+    "p_long_term_error_holm": 0.073486328125,
+    "p_long_term_error_subject_level": 0.00390625,
     "p_position_error_subject_level": 0.611328125
    },
    "latest_1_point": {
-    "p_slow_error_before_correction": 0.01708984375,
-    "p_slow_error_holm": 0.1025390625,
-    "p_slow_error_subject_level": 0.00390625,
+    "p_long_term_error_before_correction": 0.01708984375,
+    "p_long_term_error_holm": 0.1025390625,
+    "p_long_term_error_subject_level": 0.00390625,
     "p_position_error_subject_level": 0.05078125
    },
    "median_of_last_3": {
-    "p_slow_error_before_correction": 0.021484375,
-    "p_slow_error_holm": 0.107421875,
-    "p_slow_error_subject_level": 0.0224609375,
+    "p_long_term_error_before_correction": 0.021484375,
+    "p_long_term_error_holm": 0.107421875,
+    "p_long_term_error_subject_level": 0.0224609375,
     "p_position_error_subject_level": 0.2333984375
    },
    "median_of_last_5": {
-    "p_slow_error_before_correction": 0.039794921875,
-    "p_slow_error_holm": 0.107421875,
-    "p_slow_error_subject_level": 0.0361328125,
+    "p_long_term_error_before_correction": 0.039794921875,
+    "p_long_term_error_holm": 0.107421875,
+    "p_long_term_error_subject_level": 0.0361328125,
     "p_position_error_subject_level": 0.5244140625
    },
    "drop_jumps_3_sigma": {
-    "p_slow_error_before_correction": 0.021484375,
-    "p_slow_error_holm": 0.107421875,
-    "p_slow_error_subject_level": 0.0400390625,
+    "p_long_term_error_before_correction": 0.021484375,
+    "p_long_term_error_holm": 0.107421875,
+    "p_long_term_error_subject_level": 0.0400390625,
     "p_position_error_subject_level": 0.046875
    },
    "drop_jumps_2_5_sigma": {
-    "p_slow_error_before_correction": 0.021484375,
-    "p_slow_error_holm": 0.107421875,
-    "p_slow_error_subject_level": 0.0537109375,
+    "p_long_term_error_before_correction": 0.021484375,
+    "p_long_term_error_holm": 0.107421875,
+    "p_long_term_error_subject_level": 0.0537109375,
     "p_position_error_subject_level": 0.0517578125
    },
    "drop_jumps_4_sigma": {
-    "p_slow_error_before_correction": 0.021484375,
-    "p_slow_error_holm": 0.107421875,
-    "p_slow_error_subject_level": 0.037109375,
+    "p_long_term_error_before_correction": 0.021484375,
+    "p_long_term_error_holm": 0.107421875,
+    "p_long_term_error_subject_level": 0.037109375,
     "p_position_error_subject_level": 0.05078125
    }
   },
@@ -1490,7 +1490,7 @@
    "device": "samsung1",
    "n_correction_points": 8,
    "group": "over_10",
-   "slow_error_deg": {
+   "long_term_error_deg": {
     "no_correction": 18.17873393436621,
     "adopted": 13.855950324431625,
     "observation_noise_7_5deg": 9.230950238834403,
@@ -1509,7 +1509,7 @@
    "device": "samsung1",
    "n_correction_points": 6,
    "group": "over_10",
-   "slow_error_deg": {
+   "long_term_error_deg": {
     "no_correction": 24.185400727528684,
     "adopted": 17.757449595206122,
     "observation_noise_7_5deg": 8.63486680757972,
@@ -1526,15 +1526,15 @@
   }
  },
  "largest_worsening_series": {
-  "note": "遅い方位誤差が、採用した設定より直近 3 点の中央値の方式で最も大きく悪化した 3 系列。補正点の誤差は付属の姿勢推定を基準にした値（先頭が最初の補正点）。この方式は最初の補正点の観測を基準にする",
+  "note": "長時間の方位誤差が、採用した設定より直近 3 点の中央値の方式で最も大きく悪化した 3 系列。補正点の誤差は付属の姿勢推定を基準にした値（先頭が最初の補正点）。この方式は最初の補正点の観測を基準にする",
   "design": [
    {
     "series": "a016_1",
     "device": "asus4",
     "n_correction_points": 10,
-    "slow_error_no_correction_deg": 0.44809598277943663,
-    "slow_error_adopted_deg": 1.1194208545336746,
-    "slow_error_median_of_last_3_deg": 9.958455856880631,
+    "long_term_error_no_correction_deg": 0.44809598277943663,
+    "long_term_error_adopted_deg": 1.1194208545336746,
+    "long_term_error_median_of_last_3_deg": 9.958455856880631,
     "ate_adopted_m": 1.8893508854849843,
     "ate_median_of_last_3_m": 4.501926607423374,
     "correction_point_errors_deg": [
@@ -1554,9 +1554,9 @@
     "series": "a038_2",
     "device": "samsung1",
     "n_correction_points": 6,
-    "slow_error_no_correction_deg": 1.7468747466390784,
-    "slow_error_adopted_deg": 2.706896866276532,
-    "slow_error_median_of_last_3_deg": 9.169511685737257,
+    "long_term_error_no_correction_deg": 1.7468747466390784,
+    "long_term_error_adopted_deg": 2.706896866276532,
+    "long_term_error_median_of_last_3_deg": 9.169511685737257,
     "ate_adopted_m": 1.7980579459274921,
     "ate_median_of_last_3_m": 3.9976829073169644,
     "correction_point_errors_deg": [
@@ -1572,9 +1572,9 @@
     "series": "a033_2",
     "device": "samsung1",
     "n_correction_points": 9,
-    "slow_error_no_correction_deg": 3.457080237393701,
-    "slow_error_adopted_deg": 3.0883152964929916,
-    "slow_error_median_of_last_3_deg": 9.54234882875615,
+    "long_term_error_no_correction_deg": 3.457080237393701,
+    "long_term_error_adopted_deg": 3.0883152964929916,
+    "long_term_error_median_of_last_3_deg": 9.54234882875615,
     "ate_adopted_m": 4.061006999683411,
     "ate_median_of_last_3_m": 6.677850133785997,
     "correction_point_errors_deg": [
@@ -1595,9 +1595,9 @@
     "series": "a044_1",
     "device": "samsung1",
     "n_correction_points": 7,
-    "slow_error_no_correction_deg": 1.1377780421880301,
-    "slow_error_adopted_deg": 2.3410961258740275,
-    "slow_error_median_of_last_3_deg": 25.763667106189242,
+    "long_term_error_no_correction_deg": 1.1377780421880301,
+    "long_term_error_adopted_deg": 2.3410961258740275,
+    "long_term_error_median_of_last_3_deg": 25.763667106189242,
     "ate_adopted_m": 1.3287009632328048,
     "ate_median_of_last_3_m": 5.284469670924384,
     "correction_point_errors_deg": [
@@ -1614,9 +1614,9 @@
     "series": "a045_3",
     "device": "samsung1",
     "n_correction_points": 4,
-    "slow_error_no_correction_deg": 2.375378949364207,
-    "slow_error_adopted_deg": 2.1606826771316543,
-    "slow_error_median_of_last_3_deg": 21.03021356762516,
+    "long_term_error_no_correction_deg": 2.375378949364207,
+    "long_term_error_adopted_deg": 2.1606826771316543,
+    "long_term_error_median_of_last_3_deg": 21.03021356762516,
     "ate_adopted_m": 0.9667171004389168,
     "ate_median_of_last_3_m": 8.015441508490618,
     "correction_point_errors_deg": [
@@ -1630,9 +1630,9 @@
     "series": "a010_3",
     "device": "samsung1",
     "n_correction_points": 4,
-    "slow_error_no_correction_deg": 33.54176919441004,
-    "slow_error_adopted_deg": 31.882530852116076,
-    "slow_error_median_of_last_3_deg": 46.91009481093673,
+    "long_term_error_no_correction_deg": 33.54176919441004,
+    "long_term_error_adopted_deg": 31.882530852116076,
+    "long_term_error_median_of_last_3_deg": 46.91009481093673,
     "ate_adopted_m": 12.015548651234688,
     "ate_median_of_last_3_m": 18.148877347977702,
     "correction_point_errors_deg": [
@@ -1647,10 +1647,10 @@
  "latest_1_point_collapse": {
   "note": "直近 1 点に合わせ直す方式が採用した設定より最も悪化した設計データの系列。直近 3 点の中央値の方式との比較",
   "series": "a005_3",
-  "slow_error_no_correction_deg": 4.03607122101991,
-  "slow_error_adopted_deg": 4.437138790729486,
-  "slow_error_latest_1_point_deg": 24.65946530407306,
-  "slow_error_median_of_last_3_deg": 4.034670286919808,
+  "long_term_error_no_correction_deg": 4.03607122101991,
+  "long_term_error_adopted_deg": 4.437138790729486,
+  "long_term_error_latest_1_point_deg": 24.65946530407306,
+  "long_term_error_median_of_last_3_deg": 4.034670286919808,
   "correction_point_errors_deg": [
    -14.1,
    -13.9,
@@ -1666,6 +1666,6 @@
    "figure_data_a011_2.json",
    "figure_data_a016_1.json"
   ],
-  "note": "論文の図 2 に描いたのは a011_2 だけ（(a) 遅い方位誤差の時系列と各補正が推定したずれ、(b) 軌跡）。軌跡は位置の配列なので載せない。a046_2 の時系列は保存していない。a016_1 は図に描いていないが、設計データで最も悪化した系列として同じ形式で載せる"
+  "note": "図 2 は紙面のため本文から外した補足。図 2 に描いていたのは a011_2 だけ（(a) 長時間の方位誤差の時系列と各補正が推定したずれ、(b) 軌跡）。軌跡は位置の配列なので載せない。a046_2 の時系列は保存していない。a016_1 は図に描いていないが、設計データで最も悪化した系列として同じ形式で載せる"
  }
 }

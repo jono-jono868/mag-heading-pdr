@@ -2747,7 +2747,7 @@
  },
  "feature_g_removed_variants": {
   "without_g_one_per_minute": {
-   "label": "特徴 G を除く: 毎分 1 点（論文の表 3 の行）",
+   "label": "特徴 G を除く: 毎分 1 点（論文の表 4 の行）",
    "definition": "提案の評価器から特徴 G を除いて学習し直した評価器。受理の閾値: 学習データを被験者単位で 5 分割した交差検証の予測で、補正点が毎分 1 点になる閾値（予測誤差 6.22° 以下）",
    "train_threshold": {
     "predicted_error_threshold_deg": 6.2217025949286295,

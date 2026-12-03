@@ -1,0 +1,989 @@
+{
+ "description": "NILoc（Herath ら、CVPR 2022）の 2 つの建物の評価用の歩行での、方位補正の評価。集計した値だけ（歩行ごとの値・歩行の名前・座標・NILoc のデータは含めない）。",
+ "definitions": {
+  "ate": "位置誤差 ATE（RoNIN 公式の定義。各時刻の距離の二乗平均平方根 ÷ √2）[m]。conventional_ate は各時刻の距離の二乗平均平方根（公式の √2 倍）",
+  "difference": "歩行ごとの差 = 補正後の ATE − 補正なしの ATE。負なら位置誤差が小さい。hl_m は Hodges–Lehmann 推定量、hl_ci95_m は歩行を独立とみなした正確な 95% 信頼区間（Walsh 平均の順位にもとづく）",
+  "unchanged": "差の絶対値が 1e-4 m 未満の歩行（better・worse の数に入れない）",
+  "large_change": "差が large_change_m を超える歩行の数（better_over_w・worse_over_w）。worst_diff_m は最も悪化した差、best_diff_m は最も改善した差",
+  "non_inferior": "hl_ci95_m の上限が許容幅 tolerance_m 未満",
+  "p_exact": "差が零でない歩行だけの両側 Wilcoxon の符号順位検定（正確な分布。多重性の補正前）。零でない歩行が無いときは null",
+  "walks_where_correction_acted": "カルマンフィルタの補正量が恒等的に 0 でない歩行（正解を使わず手法の出力だけで決まる。補正点が 1 つだけで補正量が 0 のままの歩行は入らない）",
+  "subject_group": "被験者の群（建物ごとの被験者。番号は建物内でデータの記号の順に付けた）",
+  "rte_1min": "1 分間の移動量の誤差 RTE [m]"
+ },
+ "data": {
+  "dataset": "NILoc（Herath ら、CVPR 2022）の、新しく集められた 2 つの建物（大学の建物と事務所）",
+  "unit": "歩行（同じ歩行を 2 台の端末で同時に記録している。2 つの記録は独立ではないので、検定の単位は歩行）",
+  "primary_device": "慣性センサを記録する Android 端末（IMU の端末）の記録",
+  "secondary_device": "正解の位置を作る Tango の端末の記録（併記）",
+  "development_walks": {
+   "total": 13,
+   "by_building": {
+    "office": 5,
+    "university_building": 8
+   }
+  },
+  "evaluation_walks": {
+   "total": 46,
+   "by_building": {
+    "office": 19,
+    "university_building": 27
+   },
+   "with_imu_device_recording": 44,
+   "with_tango_device_recording": 46
+  },
+  "walks_not_used": {
+   "total": 18,
+   "by_building": {
+    "office": 8,
+    "university_building": 10
+   },
+   "reason": "配布の分割（検証用と試験用）が互いに重なっていたため、歩行を単位に分け直した。配布の試験用に入っている歩行は使っていない"
+  },
+  "excluded_walks": {
+   "total": 8,
+   "duplicate_recording": 7,
+   "ground_truth_mismatch": 1,
+   "by_building": {
+    "office": 1,
+    "university_building": 7
+   },
+   "by_reason_and_building": {
+    "duplicate_recording": {
+     "office": 0,
+     "university_building": 7
+    },
+    "ground_truth_mismatch": {
+     "office": 1,
+     "university_building": 0
+    }
+   },
+   "duplicate_recording_rule": "同じ歩行の 2 つの記録のジャイロの差の絶対値の最大が 1e-9 rad/s 以下（IMU の端末の記録が Tango の端末の記録の複製）",
+   "ground_truth_mismatch_rule": "同じ歩行の 2 つの記録の Tango の位置の水平距離の中央値が 1.0 m 超、または記録の長さの差が 5.0 s 超",
+   "applied": "推論や誤差の計算より前に、評価用の全歩行に機械的に当てた"
+  },
+  "analyzed_walks": {
+   "total": 36,
+   "by_building": {
+    "office": 17,
+    "university_building": 19
+   },
+   "n_subject_groups": 4,
+   "median_duration_min": 8.47083333341942
+  }
+ },
+ "constants": {
+  "tolerance_margin_m": 0.01592434462377068,
+  "large_change_m": 0.043354276987790104,
+  "tolerance_margin_source": "開発用の IMU の端末の記録 9 歩行で、補正なしの RoNIN の推論の窓の開始位置を 3 フレームと 5 フレームずらしたときの ATE の差の絶対値（18 個）の中央値と 95% 点",
+  "tolerance_margin_range_by_resampling_walks": {
+   "tolerance_margin_95_range_m": [
+    0.005513761745763013,
+    0.028935305376027287
+   ],
+   "large_change_95_range_m": [
+    0.0211027213306636,
+    0.04386602096880399
+   ],
+   "note": "9 歩行を歩行単位で復元抽出（2000 回）して測り直した 95% 範囲"
+  },
+  "tolerance_margin_ronin_design_data_m": 0.02946596904557519,
+  "large_change_ronin_design_data_m": 0.12835936025027148,
+  "rte_tolerance_margin_m": 0.023500952839186517,
+  "rte_large_change_m": 0.032152174686215514,
+  "fix_acceptance_threshold_deg": 5.33,
+  "zero_difference_m": 0.0001
+ },
+ "main_comparison": {
+  "note": "IMU の端末の記録 36 歩行。補正後は提案の構成（実時間用の方位補正。定数・モデルは NILoc のために変えていない）",
+  "baseline": {
+   "ronin": {
+    "ate_median_m": 7.428758649395377,
+    "ate_mean_m": 15.735771421183749,
+    "ate_conventional_median_m": 10.505851233571377
+   },
+   "eqnio": {
+    "ate_median_m": 6.455859193702821,
+    "ate_mean_m": 14.628082964784491,
+    "ate_conventional_median_m": 9.129963628505564
+   }
+  },
+  "heading_correction": {
+   "ronin": {
+    "ate_median_m": 7.480877979813663,
+    "ate_mean_m": 14.642777729631682,
+    "ate_conventional_median_m": 10.579559097510721
+   },
+   "eqnio": {
+    "ate_median_m": 6.455859193702821,
+    "ate_mean_m": 13.526037513755199,
+    "ate_conventional_median_m": 9.129963628505564
+   }
+  },
+  "ronin": {
+   "all_walks": {
+    "n_walks": 36,
+    "median_diff_m": 0.0,
+    "mean_diff_m": -1.0929936915520653,
+    "hl_m": -0.003966041316351143,
+    "hl_ci95_m": [
+     -0.9727641170217325,
+     0.0
+    ],
+    "p_exact": 0.0201568603515625,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 19,
+    "better_over_w": 11,
+    "worse_over_w": 4,
+    "worst_diff_m": 1.1823381717219181,
+    "best_diff_m": -15.57593923616021,
+    "baseline_median_m": 7.428758649395377,
+    "corrected_median_m": 7.480877979813663,
+    "baseline_mean_m": 15.735771421183749,
+    "corrected_mean_m": 14.642777729631682,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true,
+    "baseline_ate_conventional_median_m": 10.505851233571377,
+    "corrected_ate_conventional_median_m": 10.579559097510721
+   },
+   "walks_where_correction_acted": {
+    "n_walks": 17,
+    "median_diff_m": -0.1985762200639014,
+    "mean_diff_m": -2.3145748762279035,
+    "hl_m": -1.2579955302374213,
+    "hl_ci95_m": [
+     -4.078112283485453,
+     -0.057665954425872634
+    ],
+    "p_exact": 0.0201568603515625,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 0,
+    "better_over_w": 11,
+    "worse_over_w": 4,
+    "worst_diff_m": 1.1823381717219181,
+    "best_diff_m": -15.57593923616021,
+    "baseline_median_m": 19.72464217001837,
+    "corrected_median_m": 16.076918266041435,
+    "baseline_mean_m": 27.83702809942185,
+    "corrected_mean_m": 25.522453223193946,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true,
+    "baseline_ate_conventional_median_m": 27.894856469796256,
+    "corrected_ate_conventional_median_m": 22.73619585299954
+   },
+   "by_building": {
+    "office": {
+     "n_walks": 17,
+     "median_diff_m": 0.0,
+     "mean_diff_m": 0.0,
+     "hl_m": 0.0,
+     "hl_ci95_m": [
+      0.0,
+      0.0
+     ],
+     "p_exact": null,
+     "n_nonzero_pairs": 0,
+     "better": 0,
+     "worse": 0,
+     "unchanged": 17,
+     "better_over_w": 0,
+     "worse_over_w": 0,
+     "worst_diff_m": 0.0,
+     "best_diff_m": 0.0,
+     "baseline_median_m": 3.6093990654395047,
+     "corrected_median_m": 3.6093990654395047,
+     "baseline_mean_m": 4.4839543760359915,
+     "corrected_mean_m": 4.4839543760359915,
+     "tolerance_m": 0.01592434462377068,
+     "large_change_m": 0.043354276987790104,
+     "non_inferior": true
+    },
+    "university_building": {
+     "n_walks": 19,
+     "median_diff_m": -0.1955346584652098,
+     "mean_diff_m": -2.070935415572334,
+     "hl_m": -1.1602282010048164,
+     "hl_ci95_m": [
+      -2.7966260690102,
+      -0.007533584120895664
+     ],
+     "p_exact": 0.0201568603515625,
+     "n_nonzero_pairs": 17,
+     "better": 13,
+     "worse": 4,
+     "unchanged": 2,
+     "better_over_w": 11,
+     "worse_over_w": 4,
+     "worst_diff_m": 1.1823381717219181,
+     "best_diff_m": -15.57593923616021,
+     "baseline_median_m": 15.43981867136246,
+     "corrected_median_m": 15.7505149891425,
+     "baseline_mean_m": 25.803186672105426,
+     "corrected_mean_m": 23.73225125653309,
+     "tolerance_m": 0.01592434462377068,
+     "large_change_m": 0.043354276987790104,
+     "non_inferior": true
+    }
+   }
+  },
+  "eqnio": {
+   "all_walks": {
+    "n_walks": 36,
+    "median_diff_m": 0.0,
+    "mean_diff_m": -1.1020454510292956,
+    "hl_m": -0.10715248756679774,
+    "hl_ci95_m": [
+     -0.9057004538351112,
+     0.0
+    ],
+    "p_exact": 0.00384521484375,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 19,
+    "better_over_w": 13,
+    "worse_over_w": 3,
+    "worst_diff_m": 1.7536530747189047,
+    "best_diff_m": -17.07368581684652,
+    "baseline_median_m": 6.455859193702821,
+    "corrected_median_m": 6.455859193702821,
+    "baseline_mean_m": 14.628082964784491,
+    "corrected_mean_m": 13.526037513755199,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true,
+    "baseline_ate_conventional_median_m": 9.129963628505564,
+    "corrected_ate_conventional_median_m": 9.129963628505564
+   },
+   "walks_where_correction_acted": {
+    "n_walks": 17,
+    "median_diff_m": -0.5066874368259136,
+    "mean_diff_m": -2.333743308062038,
+    "hl_m": -1.1711999703969873,
+    "hl_ci95_m": [
+     -3.858773423785749,
+     -0.21127150322785226
+    ],
+    "p_exact": 0.00384521484375,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 0,
+    "better_over_w": 13,
+    "worse_over_w": 3,
+    "worst_diff_m": 1.7536530747189047,
+    "best_diff_m": -17.07368581684652,
+    "baseline_median_m": 18.286777625294903,
+    "corrected_median_m": 18.788061824919094,
+    "baseline_mean_m": 26.107680372578987,
+    "corrected_mean_m": 23.773937064516954,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true,
+    "baseline_ate_conventional_median_m": 25.861408929792912,
+    "corrected_ate_conventional_median_m": 26.570331843504785
+   },
+   "by_building": {
+    "office": {
+     "n_walks": 17,
+     "median_diff_m": 0.0,
+     "mean_diff_m": 0.0,
+     "hl_m": 0.0,
+     "hl_ci95_m": [
+      0.0,
+      0.0
+     ],
+     "p_exact": null,
+     "n_nonzero_pairs": 0,
+     "better": 0,
+     "worse": 0,
+     "unchanged": 17,
+     "better_over_w": 0,
+     "worse_over_w": 0,
+     "worst_diff_m": 0.0,
+     "best_diff_m": 0.0,
+     "baseline_median_m": 2.9844557139839925,
+     "corrected_median_m": 2.9844557139839925,
+     "baseline_mean_m": 3.9091376997203713,
+     "corrected_mean_m": 3.9091376997203713,
+     "tolerance_m": 0.01592434462377068,
+     "large_change_m": 0.043354276987790104,
+     "non_inferior": true
+    },
+    "university_building": {
+     "n_walks": 19,
+     "median_diff_m": -0.4984770988235745,
+     "mean_diff_m": -2.088086117739718,
+     "hl_m": -1.053208121642828,
+     "hl_ci95_m": [
+      -2.5820531011340186,
+      -0.15289984262325174
+     ],
+     "p_exact": 0.00384521484375,
+     "n_nonzero_pairs": 17,
+     "better": 13,
+     "worse": 4,
+     "unchanged": 2,
+     "better_over_w": 13,
+     "worse_over_w": 3,
+     "worst_diff_m": 1.7536530747189047,
+     "best_diff_m": -17.07368581684652,
+     "baseline_median_m": 17.03440875020019,
+     "corrected_median_m": 16.47537671762468,
+     "baseline_mean_m": 24.21871820194713,
+     "corrected_mean_m": 22.130632084207413,
+     "tolerance_m": 0.01592434462377068,
+     "large_change_m": 0.043354276987790104,
+     "non_inferior": true
+    }
+   }
+  }
+ },
+ "subject_level_test": {
+  "n_groups": 4,
+  "groups": [
+   {
+    "group": "university_building_subject_1",
+    "building": "university_building",
+    "n_walks": 8,
+    "mean_diff_m": -1.5825586298499186
+   },
+   {
+    "group": "university_building_subject_2",
+    "building": "university_building",
+    "n_walks": 7,
+    "mean_diff_m": -3.7977836778424674
+   },
+   {
+    "group": "university_building_subject_3",
+    "building": "university_building",
+    "n_walks": 4,
+    "mean_diff_m": -0.025704528044433017
+   },
+   {
+    "group": "office_subject_1",
+    "building": "office",
+    "n_walks": 17,
+    "mean_diff_m": 0.0
+   }
+  ],
+  "p_two_sided": 0.25,
+  "p_min_possible": 0.125,
+  "n_sign_patterns": 16,
+  "statistic": "群ごとの差の平均の平均（符号をすべての通りで入れ替える）"
+ },
+ "correction_points": {
+  "note": "提案の構成が選んだ補正点（36 歩行）",
+  "all_walks": {
+   "n_walks": 36,
+   "total_correction_points": 165,
+   "median_points_per_min": 0.36268833828018365,
+   "walks_with_zero_points": 16,
+   "walks_where_correction_acted": 17,
+   "median_n_candidates": 127.5,
+   "mean_fraction_of_windows_judged_straight": 0.30067596548215586
+  },
+  "by_building": {
+   "office": {
+    "n_walks": 17,
+    "total_correction_points": 2,
+    "median_points_per_min": 0.0,
+    "walks_with_zero_points": 15,
+    "walks_where_correction_acted": 0,
+    "median_n_candidates": 0.0,
+    "mean_fraction_of_windows_judged_straight": 0.05753150531619683
+   },
+   "university_building": {
+    "n_walks": 19,
+    "total_correction_points": 163,
+    "median_points_per_min": 0.8138351983545653,
+    "walks_with_zero_points": 1,
+    "walks_where_correction_acted": 17,
+    "median_n_candidates": 323.0,
+    "mean_fraction_of_windows_judged_straight": 0.5182262719464351
+   }
+  },
+  "development_walk_check": {
+   "note": "開発用 13 歩行での確認（歩行ごとの値の建物ごとの中央値）。正解の位置を 2 秒でならし、直前 4 m の進行方向の振れ幅が 15° 以下の標本を直進と数えた。割合は歩行中の標本に対する値",
+   "office": {
+    "n_walks": 5,
+    "fraction_of_walking_straight_in_ground_truth": 0.02924754054772667,
+    "fraction_of_walking_judged_straight": 0.05091487669053302,
+    "recall_of_straight_in_ground_truth": 0.7454545454545455,
+    "rate_judged_straight_when_not_straight": 0.029667267661039175
+   },
+   "university_building": {
+    "n_walks": 8,
+    "fraction_of_walking_straight_in_ground_truth": 0.48048802682538916,
+    "fraction_of_walking_judged_straight": 0.5940822940222016,
+    "recall_of_straight_in_ground_truth": 0.9808195851157984,
+    "rate_judged_straight_when_not_straight": 0.2084462342894639
+   }
+  }
+ },
+ "sensitivity": {
+  "conventional_ate": {
+   "all_walks": {
+    "n_walks": 36,
+    "median_diff_m": 0.0,
+    "mean_diff_m": -1.5457265021811664,
+    "hl_m": -0.00560882941851748,
+    "hl_ci95_m": [
+     -1.3756962072820222,
+     0.0
+    ],
+    "p_exact": 0.0201568603515625,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 19,
+    "better_over_w": 11,
+    "worse_over_w": 4,
+    "worst_diff_m": 1.6720786777605454,
+    "best_diff_m": -22.02770451447701,
+    "baseline_median_m": 10.505851233571377,
+    "corrected_median_m": 10.579559097510721,
+    "baseline_mean_m": 22.253741358241015,
+    "corrected_mean_m": 20.708014856059847,
+    "tolerance_m": 0.02252042413883958,
+    "large_change_m": 0.06131220650301254,
+    "non_inferior": true
+   },
+   "walks_where_correction_acted": {
+    "n_walks": 17,
+    "median_diff_m": -0.28082918357915254,
+    "mean_diff_m": -3.273303181089528,
+    "hl_m": -1.7790743402664946,
+    "hl_ci95_m": [
+     -5.767321700185423,
+     -0.08155197483626431
+    ],
+    "p_exact": 0.0201568603515625,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 0,
+    "better_over_w": 11,
+    "worse_over_w": 4,
+    "worst_diff_m": 1.6720786777605454,
+    "best_diff_m": -22.02770451447701,
+    "baseline_median_m": 27.894856469796256,
+    "corrected_median_m": 22.73619585299954,
+    "baseline_mean_m": 39.36750267436332,
+    "corrected_mean_m": 36.094199493273784,
+    "tolerance_m": 0.02252042413883958,
+    "large_change_m": 0.06131220650301254,
+    "non_inferior": true
+   }
+  },
+  "rotation_aligned_ate": {
+   "all_walks": {
+    "n_walks": 36,
+    "median_diff_m": 0.0,
+    "mean_diff_m": -1.218623360925534,
+    "hl_m": -0.06086337216845905,
+    "hl_ci95_m": [
+     -0.6063801497490244,
+     0.0
+    ],
+    "p_exact": 0.001678466796875,
+    "n_nonzero_pairs": 17,
+    "better": 15,
+    "worse": 2,
+    "unchanged": 19,
+    "better_over_w": 13,
+    "worse_over_w": 2,
+    "worst_diff_m": 1.633210623406642,
+    "best_diff_m": -17.609078436439145,
+    "baseline_median_m": 6.3542891325879065,
+    "corrected_median_m": 6.244662182104346,
+    "baseline_mean_m": 12.086410700803844,
+    "corrected_mean_m": 10.867787339878308,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true
+   },
+   "walks_where_correction_acted": {
+    "n_walks": 17,
+    "median_diff_m": -0.3868964862570863,
+    "mean_diff_m": -2.580614176077601,
+    "hl_m": -1.5049492310594386,
+    "hl_ci95_m": [
+     -4.280355206612693,
+     -0.1217267443369181
+    ],
+    "p_exact": 0.001678466796875,
+    "n_nonzero_pairs": 17,
+    "better": 15,
+    "worse": 2,
+    "unchanged": 0,
+    "better_over_w": 13,
+    "worse_over_w": 2,
+    "worst_diff_m": 1.633210623406642,
+    "best_diff_m": -17.609078436439145,
+    "baseline_median_m": 12.273952843295309,
+    "corrected_median_m": 12.288079201935034,
+    "baseline_mean_m": 21.138623173805332,
+    "corrected_mean_m": 18.558008997727732,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true
+   }
+  },
+  "rte_1min": {
+   "all_walks": {
+    "n_walks": 36,
+    "median_diff_m": 0.0,
+    "mean_diff_m": -0.8908573084652702,
+    "hl_m": -0.1415109089276858,
+    "hl_ci95_m": [
+     -0.5080215151166967,
+     0.0
+    ],
+    "p_exact": 0.0006561279296875,
+    "n_nonzero_pairs": 17,
+    "better": 15,
+    "worse": 2,
+    "unchanged": 19,
+    "better_over_w": 14,
+    "worse_over_w": 2,
+    "worst_diff_m": 0.4775045901962116,
+    "best_diff_m": -19.15567476582303,
+    "baseline_median_m": 6.231081107867713,
+    "corrected_median_m": 6.040620373124339,
+    "baseline_mean_m": 11.121840361825912,
+    "corrected_mean_m": 10.230983053360642,
+    "tolerance_m": 0.023500952839186517,
+    "large_change_m": 0.032152174686215514,
+    "non_inferior": true
+   },
+   "walks_where_correction_acted": {
+    "n_walks": 17,
+    "median_diff_m": -0.48974772172665126,
+    "mean_diff_m": -1.886521359102925,
+    "hl_m": -0.7163583744589901,
+    "hl_ci95_m": [
+     -1.6924518495604923,
+     -0.24792665805757697
+    ],
+    "p_exact": 0.0006561279296875,
+    "n_nonzero_pairs": 17,
+    "better": 15,
+    "worse": 2,
+    "unchanged": 0,
+    "better_over_w": 14,
+    "worse_over_w": 2,
+    "worst_diff_m": 0.4775045901962116,
+    "best_diff_m": -19.15567476582303,
+    "baseline_median_m": 10.990667851113358,
+    "corrected_median_m": 8.5208316825098,
+    "baseline_mean_m": 18.726649445447553,
+    "corrected_mean_m": 16.840128086344627,
+    "tolerance_m": 0.023500952839186517,
+    "large_change_m": 0.032152174686215514,
+    "non_inferior": true
+   }
+  },
+  "tolerance_from_ronin_design_data": {
+   "all_walks": {
+    "n_walks": 36,
+    "median_diff_m": 0.0,
+    "mean_diff_m": -1.0929936915520653,
+    "hl_m": -0.003966041316351143,
+    "hl_ci95_m": [
+     -0.9727641170217325,
+     0.0
+    ],
+    "p_exact": 0.0201568603515625,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 19,
+    "better_over_w": 10,
+    "worse_over_w": 3,
+    "worst_diff_m": 1.1823381717219181,
+    "best_diff_m": -15.57593923616021,
+    "baseline_median_m": 7.428758649395377,
+    "corrected_median_m": 7.480877979813663,
+    "baseline_mean_m": 15.735771421183749,
+    "corrected_mean_m": 14.642777729631682,
+    "tolerance_m": 0.02946596904557519,
+    "large_change_m": 0.12835936025027148,
+    "non_inferior": true
+   },
+   "walks_where_correction_acted": {
+    "n_walks": 17,
+    "median_diff_m": -0.1985762200639014,
+    "mean_diff_m": -2.3145748762279035,
+    "hl_m": -1.2579955302374213,
+    "hl_ci95_m": [
+     -4.078112283485453,
+     -0.057665954425872634
+    ],
+    "p_exact": 0.0201568603515625,
+    "n_nonzero_pairs": 17,
+    "better": 13,
+    "worse": 4,
+    "unchanged": 0,
+    "better_over_w": 10,
+    "worse_over_w": 3,
+    "worst_diff_m": 1.1823381717219181,
+    "best_diff_m": -15.57593923616021,
+    "baseline_median_m": 19.72464217001837,
+    "corrected_median_m": 16.076918266041435,
+    "baseline_mean_m": 27.83702809942185,
+    "corrected_mean_m": 25.522453223193946,
+    "tolerance_m": 0.02946596904557519,
+    "large_change_m": 0.12835936025027148,
+    "non_inferior": true
+   }
+  },
+  "including_excluded_walks": {
+   "all_walks": {
+    "n_walks": 44,
+    "median_diff_m": 0.0,
+    "mean_diff_m": -0.9643789021919676,
+    "hl_m": -0.0977673292326049,
+    "hl_ci95_m": [
+     -0.5593823178987458,
+     0.0
+    ],
+    "p_exact": 0.006710529327392578,
+    "n_nonzero_pairs": 23,
+    "better": 17,
+    "worse": 6,
+    "unchanged": 21,
+    "better_over_w": 15,
+    "worse_over_w": 5,
+    "worst_diff_m": 1.1823381717219181,
+    "best_diff_m": -15.57593923616021,
+    "baseline_median_m": 7.847640479419567,
+    "corrected_median_m": 7.7019764545567035,
+    "baseline_mean_m": 15.231725318476693,
+    "corrected_mean_m": 14.267346416284722,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true
+   },
+   "walks_where_correction_acted": {
+    "n_walks": 23,
+    "median_diff_m": -0.29132804972572757,
+    "mean_diff_m": -1.8448987694107206,
+    "hl_m": -0.9019620525773695,
+    "hl_ci95_m": [
+     -2.3204564020096328,
+     -0.12583528879097905
+    ],
+    "p_exact": 0.006710529327392578,
+    "n_nonzero_pairs": 23,
+    "better": 17,
+    "worse": 6,
+    "unchanged": 0,
+    "better_over_w": 15,
+    "worse_over_w": 5,
+    "worst_diff_m": 1.1823381717219181,
+    "best_diff_m": -15.57593923616021,
+    "baseline_median_m": 15.43981867136246,
+    "corrected_median_m": 15.7505149891425,
+    "baseline_mean_m": 24.661502462886688,
+    "corrected_mean_m": 22.81660369347596,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true
+   }
+  },
+  "alignment_rule_on_ronin_design_data": {
+   "n_series": 35,
+   "mean_diff_existing_alignment_m": -0.05907899709638357,
+   "mean_diff_this_alignment_m": -0.08290700652553015,
+   "worse_over_w_existing_alignment": 5,
+   "worse_over_w_this_alignment": 4
+  }
+ },
+ "tango_device_recordings": {
+  "note": "併記。主は IMU の端末の記録（評価の前に決めた）。同じ歩行でも、2 つの端末の記録で補正の効き方が合わなかった",
+  "all_walks": {
+   "n_walks": 46,
+   "median_diff_m": 0.0,
+   "mean_diff_m": -0.27011340947476187,
+   "hl_m": 0.0,
+   "hl_ci95_m": [
+    -0.28844092540203903,
+    0.0
+   ],
+   "p_exact": 0.10139739513397217,
+   "n_nonzero_pairs": 25,
+   "better": 15,
+   "worse": 10,
+   "unchanged": 21,
+   "better_over_w": 13,
+   "worse_over_w": 7,
+   "worst_diff_m": 7.668042897897459,
+   "best_diff_m": -8.007409417800332,
+   "baseline_median_m": 6.619472889470754,
+   "corrected_median_m": 6.619472889470754,
+   "baseline_mean_m": 11.108542556957984,
+   "corrected_mean_m": 10.83842914748322,
+   "tolerance_m": 0.01592434462377068,
+   "large_change_m": 0.043354276987790104,
+   "non_inferior": true
+  },
+  "walks_where_correction_acted": {
+   "n_walks": 25,
+   "median_diff_m": -0.059308725934776874,
+   "mean_diff_m": -0.49700867343356164,
+   "hl_m": -0.29839882558389874,
+   "hl_ci95_m": [
+    -0.8350209562161692,
+    0.03965747214376947
+   ],
+   "p_exact": 0.10139739513397217,
+   "n_nonzero_pairs": 25,
+   "better": 15,
+   "worse": 10,
+   "unchanged": 0,
+   "better_over_w": 13,
+   "worse_over_w": 7,
+   "worst_diff_m": 7.668042897897459,
+   "best_diff_m": -8.007409417800332,
+   "baseline_median_m": 11.890495156791536,
+   "corrected_median_m": 11.650712221541419,
+   "baseline_mean_m": 16.70609208426363,
+   "corrected_mean_m": 16.20908341083007,
+   "tolerance_m": 0.01592434462377068,
+   "large_change_m": 0.043354276987790104,
+   "non_inferior": false
+  },
+  "by_building": {
+   "office": {
+    "n_walks": 19,
+    "median_diff_m": 0.0,
+    "mean_diff_m": 0.0,
+    "hl_m": 0.0,
+    "hl_ci95_m": [
+     0.0,
+     0.0
+    ],
+    "p_exact": null,
+    "n_nonzero_pairs": 0,
+    "better": 0,
+    "worse": 0,
+    "unchanged": 19,
+    "better_over_w": 0,
+    "worse_over_w": 0,
+    "worst_diff_m": 0.0,
+    "best_diff_m": 0.0,
+    "baseline_median_m": 3.265388605781431,
+    "corrected_median_m": 3.265388605781431,
+    "baseline_mean_m": 4.327053701441359,
+    "corrected_mean_m": 4.327053701441359,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": true
+   },
+   "university_building": {
+    "n_walks": 27,
+    "median_diff_m": -0.008425105669147115,
+    "mean_diff_m": -0.46019321614218683,
+    "hl_m": -0.2843329047033877,
+    "hl_ci95_m": [
+     -0.7580019509174498,
+     0.019828736071884734
+    ],
+    "p_exact": 0.10139739513397217,
+    "n_nonzero_pairs": 25,
+    "better": 15,
+    "worse": 10,
+    "unchanged": 2,
+    "better_over_w": 13,
+    "worse_over_w": 7,
+    "worst_diff_m": 7.668042897897459,
+    "best_diff_m": -8.007409417800332,
+    "baseline_median_m": 10.289133646310114,
+    "corrected_median_m": 10.49064819098119,
+    "baseline_mean_m": 15.880701381210418,
+    "corrected_mean_m": 15.420508165068233,
+    "tolerance_m": 0.01592434462377068,
+    "large_change_m": 0.043354276987790104,
+    "non_inferior": false
+   }
+  },
+  "agreement_with_imu_device_recordings": {
+   "note": "IMU の端末の記録の主の対象 36 歩行について、同じ歩行の 2 つの記録で補正の差（補正後 − 補正なし）を比べた",
+   "n_common_walks": 36,
+   "n_walks_where_correction_acted_in_both": 17,
+   "n_same_sign_of_difference": 8,
+   "rank_correlation_of_differences": -0.0011781914848054875,
+   "median_baseline_ate_imu_device_m": 7.428758649395377,
+   "median_baseline_ate_tango_device_m": 5.811592769763761
+  }
+ },
+ "post_hoc_exploratory": {
+  "note": "評価のあとに加えた集計（探索的）。判定には使っていない。補正が働いた歩行は、すべて大学の建物の歩行",
+  "share_of_total_improvement_by_the_two_largest_improvements": 0.587478770681539,
+  "walks_where_correction_acted_without_the_largest_improvement": {
+   "n_walks": 16,
+   "median_diff_m": -0.1970554392645556,
+   "mean_diff_m": -1.485739603732134,
+   "hl_m": -1.0900805488201066,
+   "hl_ci95_m": [
+    -2.747766457442907,
+    -0.004240276475201643
+   ],
+   "p_exact": 0.03863525390625,
+   "n_nonzero_pairs": 16,
+   "better": 12,
+   "worse": 4,
+   "unchanged": 0,
+   "better_over_w": 10,
+   "worse_over_w": 4
+  },
+  "walks_where_correction_acted_without_the_two_largest_improvements": {
+   "n_walks": 15,
+   "median_diff_m": -0.1955346584652098,
+   "mean_diff_m": -1.0074893211681095,
+   "hl_m": -0.8696430452299813,
+   "hl_ci95_m": [
+    -1.945528234043465,
+    0.05483470313326544
+   ],
+   "p_exact": 0.072998046875,
+   "n_nonzero_pairs": 15,
+   "better": 11,
+   "worse": 4,
+   "unchanged": 0,
+   "better_over_w": 9,
+   "worse_over_w": 4
+  },
+  "leave_one_subject_out": {
+   "university_building_subject_1": {
+    "all_walks_without_the_subject": {
+     "n_walks": 28,
+     "median_diff_m": 0.0,
+     "mean_diff_m": -0.9531179948955361,
+     "hl_m": -0.0036918061575006433,
+     "hl_ci95_m": [
+      -0.9727641170217325,
+      0.0
+     ],
+     "p_exact": 0.0048828125,
+     "n_nonzero_pairs": 11,
+     "better": 10,
+     "worse": 1,
+     "unchanged": 17,
+     "better_over_w": 8,
+     "worse_over_w": 1
+    },
+    "walks_where_correction_acted_without_the_subject": {
+     "n_walks": 11,
+     "median_diff_m": -0.1985762200639014,
+     "mean_diff_m": -2.4261185324613646,
+     "hl_m": -1.2986978606001043,
+     "hl_ci95_m": [
+      -7.735850287661819,
+      -0.06334472069668262
+     ],
+     "p_exact": 0.0048828125,
+     "n_nonzero_pairs": 11,
+     "better": 10,
+     "worse": 1,
+     "unchanged": 0,
+     "better_over_w": 8,
+     "worse_over_w": 1
+    }
+   },
+   "university_building_subject_2": {
+    "all_walks_without_the_subject": {
+     "n_walks": 29,
+     "median_diff_m": 0.0,
+     "mean_diff_m": -0.4401133500336925,
+     "hl_m": 0.0,
+     "hl_ci95_m": [
+      -0.0036918061575006433,
+      0.0
+     ],
+     "p_exact": 0.625,
+     "n_nonzero_pairs": 10,
+     "better": 6,
+     "worse": 4,
+     "unchanged": 19,
+     "better_over_w": 4,
+     "worse_over_w": 4
+    },
+    "walks_where_correction_acted_without_the_subject": {
+     "n_walks": 10,
+     "median_diff_m": -0.004240276475201643,
+     "mean_diff_m": -1.276328715097708,
+     "hl_m": -0.058891300150676784,
+     "hl_ci95_m": [
+      -4.175624107931036,
+      0.3106963177800406
+     ],
+     "p_exact": 0.625,
+     "n_nonzero_pairs": 10,
+     "better": 6,
+     "worse": 4,
+     "unchanged": 0,
+     "better_over_w": 4,
+     "worse_over_w": 4
+    }
+   },
+   "university_building_subject_3": {
+    "all_walks_without_the_subject": {
+     "n_walks": 32,
+     "median_diff_m": 0.0,
+     "mean_diff_m": -1.2264048369905194,
+     "hl_m": -0.05965291453918198,
+     "hl_ci95_m": [
+      -1.1602282010048164,
+      0.0
+     ],
+     "p_exact": 0.021484375,
+     "n_nonzero_pairs": 13,
+     "better": 10,
+     "worse": 3,
+     "unchanged": 19,
+     "better_over_w": 10,
+     "worse_over_w": 3
+    },
+    "walks_where_correction_acted_without_the_subject": {
+     "n_walks": 13,
+     "median_diff_m": -1.945528234043465,
+     "mean_diff_m": -3.018842675668971,
+     "hl_m": -2.0368760653043605,
+     "hl_ci95_m": [
+      -5.489975122101068,
+      -0.1955346584652098
+     ],
+     "p_exact": 0.021484375,
+     "n_nonzero_pairs": 13,
+     "better": 10,
+     "worse": 3,
+     "unchanged": 0,
+     "better_over_w": 10,
+     "worse_over_w": 3
+    }
+   }
+  },
+  "split_of_walks_where_correction_acted_by_baseline_ate": {
+   "threshold_m": 19.72464217001837,
+   "threshold_definition": "補正が働いた歩行の、補正なしの ATE の中央値（以下を「小さい側」、超を「大きい側」）",
+   "small_side": {
+    "n_walks": 9,
+    "median_diff_m": -0.0010969406354019995,
+    "worse": 4
+   },
+   "large_side": {
+    "n_walks": 8,
+    "median_diff_m": -2.550226941586544,
+    "worse": 0
+   }
+  }
+ }
+}

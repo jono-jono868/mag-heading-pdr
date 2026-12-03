@@ -2515,7 +2515,7 @@
  "checks": {
   "paper_numbers_matched": 270,
   "paper_numbers_mismatched": 0,
-  "paper_numbers_missing_in_ledger_skipped": 0,
+  "paper_numbers_not_found_skipped": 0,
   "directly_written_values": [
    {
     "item": "評価データ・RoNIN の RTE の差 +0.147 m・補正前の p 0.008",
