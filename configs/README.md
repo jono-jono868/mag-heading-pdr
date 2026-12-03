@@ -14,8 +14,8 @@
 |---|---|---|
 | L | 4 m | `magpdr/heading/straight_detector/label_definitions.py` の `E_L`。補正点の間隔の下限も同じ値（`constants` の `fix_spacing_m`） |
 | θ | 15° | 同じファイルの `E_THETA` |
-| ê_k の閾値 | 5.33° | `constants` の `fix_error_threshold_deg`（`magpdr/heading/evaluate.py`） |
-| R の標準偏差 | 29.8° | `constants` の `observation_std_deg`（`magpdr/heading/kalman/adaptive_kf.py` の `R_UNI`） |
+| ê_k の閾値 | 5.33° | `constants` の `fix_error_threshold_deg`（`magpdr/heading/evaluate.py`）。学習データの交差検証の予測で、毎分 1 点に当たる値として決めた（精度の要求から決めた値ではない） |
+| R の標準偏差 | 29.8° | `constants` の `observation_std_deg`（`magpdr/heading/kalman/adaptive_kf.py` の `R_UNI`）。学習データの交差検証の予測で、予測誤差の区間ごとの実際の誤差の二乗平均として求めた、全補正点に共通の値（設計データは使っていない）。大きく外れる点を含むので、予測誤差が最小の区間の誤差 9.3° より大きい |
 | Huber の c | 1.345 | `constants` の `huber_c` |
 | q_r、σ_r0 | (1.60°/min)²/min、2.07°/min | 学習データから決める。`magpdr/heading/kalman/drift_statistics.py` が `results/heading_correction/drift_stats.json` に書く値（`dr_mad_std`、`r_med_mad_std`）から、`adaptive_kf.py` が計算する |
 | σ_0、q_d | 2°、(1°)²/min | `adaptive_kf.py` |
