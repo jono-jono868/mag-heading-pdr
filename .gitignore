@@ -10,7 +10,7 @@ external/*
 # 図（paper/figures.py で作り直す）
 figures/
 
-# 軌跡の座標の配列（図 3 の入力。paper/export_revisit_trajectories.py で作る。載せない）
+# 軌跡の座標の配列（補足の図 s2 の入力。paper/export_revisit_trajectories.py で作る。載せない）
 results/position_correction/trajectories_test.json
 
 # 雑物
